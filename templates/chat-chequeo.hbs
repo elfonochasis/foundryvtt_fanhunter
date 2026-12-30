@@ -1,0 +1,14 @@
+<article class="fh-tarjeta {{#if exito}}bien{{else}}mal{{/if}}">
+<header><img src="{{img}}" alt=""><div><h3>{{prueba}}</h3><p>{{nivel}} ({{dificultad}}){{#if motivo}}: {{motivo}}{{/if}}</p></div></header>
+<div class="fh-resultado"><strong>{{total}}</strong><span class="fh-grito{{#if critico}} critico{{/if}}{{#if pifia}} pifia{{/if}}">{{grito}}</span></div>
+{{#if auto}}<p class="fh-pie">{{reserva}}d sin tirar, a 4 por dado.</p>{{else if dados.length}}{{> "systems/fanhunter/templates/parte-dados.hbs"}}{{else}}<p class="fh-pie">Sin dados que tirar: fallo automático.</p>{{/if}}
+{{#if (or mods.length suplente potra)}}<details><summary>{{reserva}}d{{#if potra}} y {{potra}} de potra{{/if}}</summary>{{#if suplente}}<p class="fh-pie">{{suplente}}</p>{{/if}}{{> "systems/fanhunter/templates/parte-mods.hbs"}}</details>{{/if}}
+{{#if avanza}}<p class="fh-hecho">Avanza fallando: lo consigue, pero algo malo tendrá.</p>{{else if critico}}<p class="fh-hecho">Efecto extra a elección del Animador, o +2d en la próxima tirada.</p>{{else if pifia}}<p class="fh-hecho">El Animador añade alguna putadita.</p>{{/if}}
+{{#if hecho}}<p class="fh-hecho">{{hecho}}</p>{{/if}}
+<div class="fh-botones">
+  <button type="button" data-fh="potra"><i class="fa-solid fa-clover"></i> Gastar 1 de potra{{#if faltan}} (faltan {{faltan}}){{/if}}</button>
+  <button type="button" data-fh="rellenarPotra">Recuperar la potra por 5 peequis</button>
+  <button type="button" data-fh="despues">{{#if anuncio}}Aceptarlo: {{anuncio}}{{else}}Dar por bueno{{/if}}</button>
+  <button type="button" data-fh="avanzar">Avanzar fallando</button>
+</div>
+</article>

@@ -1,0 +1,20 @@
+<div class="fh-pagina">
+<header class="fh-portada fh-corta">
+  <div class="fh-escena" aria-hidden="true"></div>
+  <img class="fh-retrato" src="{{doc.img}}" alt="{{doc.name}}" {{#if editable}}data-action="editImage" data-edit="img"{{/if}}>
+  <div class="fh-quien"><input class="fh-nombre" type="text" name="name" value="{{source.name}}" aria-label="Nombre" {{disabled (not editable)}}>
+  <p class="fh-arquetipo">{{#if conductor}}Conduce {{conductor.name}}{{else}}Suelta aquí a quien conduce{{/if}}</p></div>
+</header>
+<section class="fh-cuatro">
+  <div class="fh-parada"><b>{{system.proteccion}}X</b><span>Protección</span></div>
+  <div class="fh-pupas"><div class="fh-linea"><h3>Pupas</h3><span class="fh-cuenta"><input type="number" name="system.pupas.value" value="{{source.system.pupas.value}}" aria-label="Pupas" {{disabled (not editable)}}> de <input type="number" name="system.pupas.max" value="{{source.system.pupas.max}}" min="0" aria-label="Pupas totales" {{disabled (not editable)}}></span></div><div class="fh-vida"><i style="width:{{pct}}%"></i></div><p class="fh-pie">A ojo: factor de protección según el material y el doble de pupas (pág. 103).</p></div>
+</section>
+<section class="fh-panel-s"><h2>Características</h2><div class="fh-campos">
+  <label class="fh-campo"><span>Velocidad máxima (km/h)</span><input type="number" name="system.velocidad.kmh" value="{{source.system.velocidad.kmh}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Metros por asalto</span><input type="number" name="system.velocidad.asalto" value="{{source.system.velocidad.asalto}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Protección (X)</span><input type="number" name="system.proteccion" value="{{source.system.proteccion}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Precio (MD)</span><input type="number" name="system.precio" value="{{source.system.precio}}" min="0" {{disabled (not editable)}}></label></div>
+  <p>Pisando a fondo: {{saco}} metros por asalto, sin hacer nada más.</p>
+  <div class="fh-barra"><button type="button" data-action="conducir" {{disabled (not editable)}}>Conducir</button><button type="button" data-action="marcha" {{disabled (not editable)}}>Forzar la marcha</button>{{#if conductor}}<button type="button" data-action="bajar" {{disabled (not editable)}}>Bajar al conductor</button>{{/if}}</div></section>
+<section class="fh-caja">{{#if editable}}<prose-mirror name="system.descripcion" value="{{source.system.descripcion}}" data-document-uuid="{{doc.uuid}}" toggled>{{{html.descripcion}}}</prose-mirror>{{else}}{{{html.descripcion}}}{{/if}}</section>
+</div>

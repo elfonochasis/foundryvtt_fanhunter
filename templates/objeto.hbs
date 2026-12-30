@@ -1,0 +1,61 @@
+<div class="fh-pagina">
+<header class="fh-objeto-c"><img src="{{item.img}}" alt="" {{#if editable}}data-action="editImage" data-edit="img"{{/if}}><div><span class="fh-tipo">{{tipo}}{{#if system.pag}}, pág. {{system.pag}}{{/if}}</span><input class="fh-nombre" type="text" name="name" value="{{source.name}}" aria-label="Nombre" {{disabled (not editable)}}></div></header>
+<section class="fh-panel-s"><div class="fh-campos">
+{{#if (or rasgo es.superpoder es.arquetipo es.equipo)}}<label class="fh-campo ancho"><span>{{#if system.pide}}{{system.pide}}{{else}}Detalle{{/if}}</span><input type="text" name="system.detalle" value="{{source.system.detalle}}" {{disabled (not editable)}}></label>{{/if}}
+{{#if es.superpoder}}
+  <label class="fh-campo"><span>Dados</span><input type="number" name="system.dados" value="{{source.system.dados}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Coste en puntos</span><input type="number" name="system.coste" value="{{source.system.coste}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Atributo</span><select name="system.atributo" {{disabled (not editable)}}>{{selectOptions ATRIBUTOS selected=system.atributo}}</select></label>
+  <label class="fh-campo"><span>Activación</span><select name="system.activacion" {{disabled (not editable)}}>{{selectOptions ACTIVACIONES selected=system.activacion}}</select></label>
+  </div><h3>Mejoras de Superpoder supermolón</h3><div class="fh-campos">{{#each mejoras}}<label class="fh-check"><input type="checkbox" name="system.mejoras.{{k}}" {{checked v}} {{disabled (not @root.editable)}}><span>{{n}}</span></label>{{/each}}
+{{/if}}
+{{#if rasgo}}<label class="fh-campo"><span>Uso</span><select name="system.periodo" {{disabled (not editable)}}>{{selectOptions PERIODOS selected=system.periodo}}</select></label>{{#if system.periodo}}<label class="fh-check"><input type="checkbox" name="system.usado" {{checked system.usado}} {{disabled (not editable)}}><span>Ya usada</span></label>{{/if}}{{/if}}
+{{#if es.arquetipo}}
+  <label class="fh-campo"><span>Dados de habilidad</span><input type="number" name="system.total" value="{{source.system.total}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Mínimo en las suyas</span><input type="number" name="system.minimo" value="{{source.system.minimo}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Dados a superpoderes</span><input type="number" name="system.libresPoder" value="{{source.system.libresPoder}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Tope por habilidad</span><input type="number" name="system.maximo" value="{{source.system.maximo}}" min="0" {{disabled (not editable)}}></label>
+  {{#if obligatorias}}<p class="ancho">Sus habilidades: {{obligatorias}}.</p>{{/if}}
+  {{#if system.regla.periodo}}<label class="fh-check"><input type="checkbox" name="system.regla.usado" {{checked system.regla.usado}} {{disabled (not editable)}}><span>Regla especial ya usada</span></label>{{/if}}
+{{/if}}
+{{#if es.arma}}
+  <label class="fh-campo"><span>Clase</span><select name="system.clase" {{disabled (not editable)}}>{{selectOptions CLASES_ARMA selected=system.clase}}</select></label>
+  <label class="fh-campo"><span>Contra armaduras cuenta como</span><select name="system.categoria" {{disabled (not editable)}}>{{selectOptions CATEGORIAS_ARMA selected=system.categoria}}</select></label>
+  <label class="fh-campo"><span>Dados de daño</span><input type="number" name="system.dano.dados" value="{{source.system.dano.dados}}" {{disabled (not editable)}}></label>
+  <label class="fh-check"><input type="checkbox" name="system.dano.musculos" {{checked system.dano.musculos}} {{disabled (not editable)}}><span>Se suman los Músculos</span></label>
+  <fieldset class="fh-campo ancho"><legend>Alcance corto, largo y extremo (0 si no llega)</legend><span class="fh-tres">{{#each system.alcance}}<input type="number" name="system.alcance.{{@index}}" value="{{this}}" min="0" aria-label="Alcance" {{disabled (not @root.editable)}}>{{/each}}</span></fieldset>
+  <label class="fh-campo"><span>Cargador</span><span class="fh-tres"><input type="number" name="system.cargador.value" value="{{source.system.cargador.value}}" min="0" aria-label="Quedan" {{disabled (not editable)}}> <input type="number" name="system.cargador.max" value="{{source.system.cargador.max}}" min="0" aria-label="Caben" {{disabled (not editable)}}></span></label>
+  <label class="fh-campo"><span>Lleva cargada munición</span><select name="system.cargada" {{disabled (not editable)}}>{{selectOptions MUNICIONES selected=system.cargada}}</select></label>
+  <label class="fh-campo"><span>Manos</span><input type="number" name="system.manos" value="{{source.system.manos}}" min="1" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Cantidad</span><input type="number" name="system.cantidad" value="{{source.system.cantidad}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-check"><input type="checkbox" name="system.rafaga" {{checked system.rafaga}} {{disabled (not editable)}}><span>Dispara en ráfaga</span></label>
+  <label class="fh-check"><input type="checkbox" name="system.equipada" {{checked system.equipada}} {{disabled (not editable)}}><span>La lleva en la mano</span></label>
+  <label class="fh-campo ancho"><span>Palabras para Maestría, Precisión y munición</span><input type="text" name="system.tipo" value="{{source.system.tipo}}" {{disabled (not editable)}}></label>
+  </div><h3>Reglas especiales</h3><div class="fh-campos">{{#each especiales}}{{#if valor}}<label class="fh-campo" data-tooltip="{{ayuda}}"><span>{{nombre}} (metros)</span><input type="number" name="system.especiales.{{k}}" value="{{v}}" min="0" {{disabled (not @root.editable)}}></label>{{else}}<label class="fh-check" data-tooltip="{{ayuda}}"><input type="checkbox" name="system.especiales.{{k}}" {{checked v}} {{disabled (not @root.editable)}}><span>{{nombre}}</span></label>{{/if}}{{/each}}
+{{/if}}
+{{#if es.armadura}}
+  <label class="fh-campo"><span>Protección</span><input type="number" name="system.proteccion" value="{{source.system.proteccion}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Categoría</span><select name="system.categoria" {{disabled (not editable)}}>{{selectOptions CATEGORIAS_ARMADURA selected=system.categoria}}</select></label>
+  <label class="fh-check"><input type="checkbox" name="system.engorro" {{checked system.engorro}} {{disabled (not editable)}}><span>Engorro</span></label>
+  <label class="fh-check"><input type="checkbox" name="system.puesta" {{checked system.puesta}} {{disabled (not editable)}}><span>Puesta</span></label>
+{{/if}}
+{{#if es.municion}}
+  <label class="fh-campo"><span>Tipo</span><select name="system.tipo" {{disabled (not editable)}}>{{selectOptions MUNICIONES selected=system.tipo}}</select></label>
+  <label class="fh-campo"><span>Proyectiles</span><input type="number" name="system.unidades" value="{{source.system.unidades}}" min="0" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Para el arma</span><input type="text" name="system.arma" value="{{source.system.arma}}" {{disabled (not editable)}}></label>
+{{/if}}
+{{#if es.equipo}}
+  <label class="fh-campo"><span>Categoría</span><select name="system.categoria" {{disabled (not editable)}}>{{selectOptions EQUIPO selected=system.categoria}}</select></label>
+  <label class="fh-campo"><span>Cantidad</span><input type="number" name="system.cantidad" value="{{source.system.cantidad}}" min="0" {{disabled (not editable)}}></label>
+{{/if}}
+{{#if es.efecto}}
+  <label class="fh-campo"><span>Afecta a</span><select name="system.ambito" {{disabled (not editable)}}>{{selectOptions ambitos selected=system.ambito}}</select></label>
+  <label class="fh-campo"><span>Dados</span><input type="number" name="system.dados" value="{{source.system.dados}}" {{disabled (not editable)}}></label>
+  <label class="fh-campo"><span>Duración</span><input type="text" name="system.duracion" value="{{source.system.duracion}}" {{disabled (not editable)}}></label>
+  <label class="fh-check"><input type="checkbox" name="system.escena" {{checked system.escena}} {{disabled (not editable)}}><span>Se acaba con la escena</span></label>
+{{/if}}
+{{#if (or es.arma es.armadura es.municion es.equipo)}}<label class="fh-campo"><span>Precio (MD)</span><input type="number" name="system.precio" value="{{source.system.precio}}" min="0" {{disabled (not editable)}}></label>{{/if}}
+</div></section>
+{{#if es.arquetipo}}<section class="fh-panel-s"><h2>{{system.regla.nombre}}</h2>{{{regla}}}</section>{{/if}}
+<section class="fh-caja">{{#if editable}}<prose-mirror name="system.descripcion" value="{{source.system.descripcion}}" data-document-uuid="{{item.uuid}}" toggled>{{{html}}}</prose-mirror>{{else}}{{{html}}}{{/if}}</section>
+</div>

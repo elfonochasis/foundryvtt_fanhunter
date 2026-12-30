@@ -1,0 +1,5 @@
+<article class="fh-tarjeta fh-nota">
+<header>{{#if img}}<img src="{{img}}" alt="">{{/if}}<div><h3>{{titulo}}</h3></div></header>
+{{#if texto}}<p>{{texto}}</p>{{/if}}{{#if html}}{{{html}}}{{/if}}{{#if detalle}}<p class="fh-pie">{{detalle}}</p>{{/if}}
+{{#if lista.length}}<ul>{{#each lista}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+</article>

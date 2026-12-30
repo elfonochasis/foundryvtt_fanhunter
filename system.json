@@ -1,0 +1,278 @@
+{
+  "id": "fanhunter",
+  "title": "Fanhunter, el juego de rol epicodecadente",
+  "type": "system",
+  "description": "Sistema de Fanhunter (3.ª edición), de Cels Piñol y Josep Maria Ricart: chequeos con seises que se repiten, potra, tortas, pupas, canguelo, superpoderes, coñas y taras, con creación guiada de narizones, tienda, panel del Animador y una hoja como una página de tebeo. Las ilustraciones salen de tu propio PDF.",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "elfonochasis",
+      "url": "https://github.com/elfonochasis"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "esmodules": [
+    "fanhunter.mjs"
+  ],
+  "styles": [
+    "styles/fanhunter.css"
+  ],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English (interfaz en español)",
+      "path": "lang/es.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "narizon": {
+        "htmlFields": [
+          "notas",
+          "apuntes"
+        ]
+      },
+      "personajillo": {
+        "htmlFields": [
+          "notas",
+          "apuntes"
+        ]
+      },
+      "vehiculo": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      }
+    },
+    "Item": {
+      "superpoder": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "cona": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "tara": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "arma": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "armadura": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "municion": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "equipo": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "efecto": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "arquetipo": {
+        "htmlFields": [
+          "descripcion",
+          "regla.texto"
+        ]
+      }
+    }
+  },
+  "packs": [
+    {
+      "name": "narizones",
+      "label": "Narizón de ejemplo",
+      "path": "packs/narizones",
+      "type": "Actor",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "personajillos",
+      "label": "Personajillos",
+      "path": "packs/personajillos",
+      "type": "Actor",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "vehiculos",
+      "label": "Vehículos",
+      "path": "packs/vehiculos",
+      "type": "Actor",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "arquetipos",
+      "label": "Arquetipos",
+      "path": "packs/arquetipos",
+      "type": "Item",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "superpoderes",
+      "label": "Superpoderes",
+      "path": "packs/superpoderes",
+      "type": "Item",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "conas",
+      "label": "Coñas",
+      "path": "packs/conas",
+      "type": "Item",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "taras",
+      "label": "Taras",
+      "path": "packs/taras",
+      "type": "Item",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "equipo",
+      "label": "Panoja y equipo",
+      "path": "packs/equipo",
+      "type": "Item",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "tablas",
+      "label": "Tablas",
+      "path": "packs/tablas",
+      "type": "RollTable",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "reglas",
+      "label": "Pantalla del Animador",
+      "path": "packs/reglas",
+      "type": "JournalEntry",
+      "system": "fanhunter",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Fanhunter",
+      "sorting": "m",
+      "color": "#a81a12",
+      "packs": [
+        "narizones",
+        "personajillos",
+        "vehiculos",
+        "arquetipos",
+        "superpoderes",
+        "conas",
+        "taras",
+        "equipo",
+        "tablas",
+        "reglas"
+      ]
+    }
+  ],
+  "grid": {
+    "type": 1,
+    "distance": 1,
+    "units": "m"
+  },
+  "primaryTokenAttribute": "pupas",
+  "secondaryTokenAttribute": "potra",
+  "url": "https://github.com/elfonochasis/foundryvtt_fanhunter",
+  "manifest": "https://github.com/elfonochasis/foundryvtt_fanhunter/releases/latest/download/system.json",
+  "download": "https://github.com/elfonochasis/foundryvtt_fanhunter/releases/latest/download/fanhunter.zip",
+  "license": "LICENSE.txt",
+  "bugs": "https://github.com/elfonochasis/foundryvtt_fanhunter/issues",
+  "readme": "https://github.com/elfonochasis/foundryvtt_fanhunter#readme",
+  "media": [
+    {
+      "type": "setup",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_fanhunter/main/docs/capturas/portada.jpg"
+    },
+    {
+      "type": "cover",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_fanhunter/main/docs/capturas/portada.jpg"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_fanhunter/main/docs/capturas/hoja.jpg",
+      "caption": "La ficha del narizón"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_fanhunter/main/docs/capturas/chat.jpg",
+      "caption": "Tarjetas de chat"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_fanhunter/main/docs/capturas/creacion.jpg",
+      "caption": "Creación guiada"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_fanhunter/main/docs/capturas/panel.jpg",
+      "caption": "Panel del Animador y tienda"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "TYPES": {
+    "Actor": { "narizon": "Narizón", "personajillo": "Personajillo", "vehiculo": "Vehículo" },
+    "Item": { "arquetipo": "Arquetipo", "superpoder": "Superpoder", "cona": "Coña", "tara": "Tara", "arma": "Arma", "armadura": "Armadura", "municion": "Munición", "equipo": "Equipo", "efecto": "Efecto" }
+  }
+}

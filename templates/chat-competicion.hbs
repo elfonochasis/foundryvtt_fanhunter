@@ -1,0 +1,7 @@
+<article class="fh-tarjeta">
+<header><div><h3>Competición</h3>{{#if motivo}}<p>{{motivo}}</p>{{/if}}</div></header>
+<ol class="fh-duelo">{{#each participantes}}<li class="{{#if gana}}gana{{/if}}"><img src="{{img}}" alt=""><div><b>{{nombre}}</b><span>{{prueba}}{{#if potra}}, {{potra}} de potra{{/if}}</span>{{> "systems/fanhunter/templates/parte-dados.hbs"}}</div><strong>{{total}}</strong>{{#if (or gana pifia)}}<em>{{#if critico}}¡Crítico!{{else if gana}}¡Gana!{{else}}¡Pifia!{{/if}}</em>{{/if}}<div class="fh-botones"><button type="button" data-fh="potraCompeticion" data-i="{{@index}}"><i class="fa-solid fa-clover"></i> Potra</button></div></li>{{/each}}</ol>
+{{#if empate}}<p class="fh-hecho">Empate arriba: no gana nadie.</p>{{/if}}
+{{#if (and abierta contraNombre)}}<p class="fh-pie">Se opone {{contraNombre}}.</p>{{/if}}
+<div class="fh-botones"><button type="button" data-fh="oponerse">{{#if abierta}}Oponerse{{else}}Sumarse{{/if}}</button></div>
+</article>

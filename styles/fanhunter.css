@@ -1,0 +1,338 @@
+/* Fanhunter: una página de tebeo impresa a cuatro tintas que se puede tocar. Ver DESIGN.md. */
+@font-face { font-family: "FH Goldman"; font-weight: 700; src: url("../fonts/goldman-latin-700-normal.woff2"); }
+@font-face { font-family: "FH Saira"; font-weight: 500; src: url("../fonts/saira-semi-condensed-latin-500-normal.woff2"); }
+@font-face { font-family: "FH Saira"; font-weight: 700; src: url("../fonts/saira-semi-condensed-latin-700-normal.woff2"); }
+@font-face { font-family: "FH Bocadillo"; font-weight: 700; src: url("../fonts/comic-neue-latin-700-italic.woff2"); }
+@font-face { font-family: "FH Grito"; src: url("../fonts/bangers-latin-400-normal.woff2"); }
+
+.fanhunter, .fh-tarjeta {
+  --tinta: #161616; --gris: #5a5650; --papel: #fffdf4; --rojo: #d42a20; --rojo-os: #a81a12; --cian: #62cdd0; --cian-cl: #dff4f4; --amarillo: #ffd23f; --naranja: #f28c33; --verde: #2f7d3a;
+  --titular: "FH Goldman", "Arial Black", sans-serif; --texto: "FH Saira", "Arial Narrow", sans-serif; --grito: "FH Grito", Impact, sans-serif; --bocadillo: "FH Bocadillo", "Comic Sans MS", cursive;
+  --color-text-primary: var(--tinta); --color-text-secondary: var(--gris); --color-form-label: var(--tinta); --color-form-hint: var(--gris);
+}
+
+/* ---------- Ventana y controles ---------- */
+.fanhunter.application { color-scheme: light; border: 3px solid var(--tinta); border-radius: 0; background: var(--papel); color: var(--tinta); box-shadow: 7px 7px 0 rgb(0 0 0 / .45); }
+.fanhunter.application .window-header { background: var(--tinta); color: #fff; border: 0; border-radius: 0; font: 700 15px/1.2 var(--titular); }
+.fanhunter.application .window-header .window-title { font-style: oblique 10deg; }
+.fanhunter.application .window-header :is(button, .window-title, i) { color: #fff; text-shadow: none; }
+.fanhunter .window-content { padding: 0; color: var(--tinta); font: 500 16px/1.35 var(--texto); text-shadow: none; background: radial-gradient(120% 90% at 50% 45%, var(--papel) 62%, #fdeec0 88%, #f9d98a); }
+.fanhunter.fh-hoja .window-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.fanhunter.fh-hoja .fh-pagina { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 18px 18px; container-type: inline-size; scroll-padding-top: 52px; scrollbar-width: auto; scrollbar-color: var(--rojo) #ece4cc; }
+.fh-pagina > section, .fh-pagina > .fh-dos { margin: 0 0 18px; }
+.fanhunter.fh-hoja:not(.fh-personaje) .fh-pagina { padding-top: 16px; }
+
+.fanhunter .window-content :is(h1, h2, h3, h4) { margin: 0; padding: 0; border: 0; color: var(--rojo); font: oblique 10deg 700 17px/1.2 var(--titular); text-shadow: none; }
+.fanhunter .window-content h1 { font-size: 26px; }
+.fanhunter .window-content h2 { font-size: 21px; }
+.fanhunter .window-content p { margin: 0 0 8px; }
+.fanhunter .window-content :is(b, strong), .fh-tarjeta :is(b, strong) { font-weight: 700; }
+.fanhunter .window-content small, .fh-tarjeta small { font-size: 14px; color: var(--gris); }
+.fanhunter .window-content ul:where(:not(.editor-content ul, prose-mirror ul)) { list-style: none; margin: 0; padding: 0; }
+.fanhunter .window-content li { margin: 0; }
+.fanhunter .window-content img { border: 0; border-radius: 0; }
+
+.fanhunter .window-content :is(input[type=text], input[type=number], input[type=search], select) { width: 100%; height: 32px; padding: 0 8px; border: 2px solid var(--tinta); border-radius: 0; background: #fff; color: var(--tinta); font: 500 16px/1 var(--texto); box-shadow: none; outline: 0; }
+.fanhunter .window-content input[type=number] { font-variant-numeric: tabular-nums; }
+.fanhunter .window-content input[type=file] { width: 100%; color: var(--tinta); }
+.fanhunter .window-content option, .fanhunter .window-content optgroup { background: #fff; color: var(--tinta); }
+.fanhunter .window-content input::placeholder { color: var(--gris); opacity: 1; }
+.fanhunter .window-content :is(input, select):disabled { opacity: 1; color: var(--tinta); -webkit-text-fill-color: currentColor; background: transparent; border-color: transparent; }
+.fanhunter .window-content :is(input[type=checkbox], input[type=radio]) { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--rojo); }
+.fanhunter .window-content :is(input[type=checkbox], input[type=radio])::before { color: var(--tinta); }
+.fanhunter .window-content :is(input[type=checkbox], input[type=radio]):checked::before, .fanhunter .window-content :is(input[type=checkbox], input[type=radio])::after { color: var(--rojo); }
+:is(.fanhunter, .fh-tarjeta) :is(input, select, button, summary, a, prose-mirror):focus-visible { outline: 3px solid #0b72c9; outline-offset: 2px; }
+
+:is(.fanhunter .window-content, .fh-tarjeta) button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; height: auto; min-height: 32px; margin: 0; padding: 4px 12px; border: 2px solid var(--tinta); border-radius: 0; background: #fff; color: var(--tinta); font: 700 15px/1.15 var(--texto); text-align: center; text-shadow: none; box-shadow: none; cursor: pointer; white-space: normal; transition: background-color .12s, transform .08s; }
+:is(.fanhunter .window-content, .fh-tarjeta) button:hover:not(:disabled) { background: var(--amarillo); color: var(--tinta); }
+:is(.fanhunter .window-content, .fh-tarjeta) button:active:not(:disabled) { transform: translate(1px, 1px); }
+:is(.fanhunter .window-content, .fh-tarjeta) button:disabled { opacity: 1; cursor: default; color: var(--gris); }
+:is(.fanhunter .window-content, .fh-tarjeta) button[aria-pressed=true] { background: var(--tinta); color: #fff; }
+:is(.fanhunter .window-content, .fh-tarjeta) :is(button.fh-fuego, button.fh-rojo, button.fh-grande, .form-footer button.default, .form-footer button[autofocus]) { background: var(--rojo); color: #fff; }
+:is(.fanhunter .window-content, .fh-tarjeta) :is(button.fh-fuego, button.fh-rojo, button.fh-grande, .form-footer button.default, .form-footer button[autofocus]):hover:not(:disabled) { background: var(--rojo-os); color: #fff; }
+:is(.fanhunter .window-content, .fh-tarjeta) button.fh-fuego { font: 400 19px/1 var(--grito); letter-spacing: .03em; min-width: 92px; }
+.fanhunter .window-content button.fh-grande { min-height: 40px; padding-inline: 18px; font-size: 17px; }
+.fanhunter .window-content button.fh-mini { min-height: 28px; width: 28px; padding: 0; border-color: transparent; background: none; font-size: 13px; flex: none; }
+.fanhunter .window-content button.alerta { background: var(--naranja); }
+
+/* ---------- Página de la ficha ---------- */
+.fh-indice { position: sticky; top: 0; z-index: 5; display: flex; gap: 2px; margin: 0 -18px; padding: 0 12px; background: var(--tinta); }
+.fanhunter .window-content .fh-indice button { min-height: 36px; padding: 0 10px; border: 0; background: none; color: #fff; font-size: 14px; }
+.fanhunter .window-content .fh-indice button:hover { background: var(--rojo); color: #fff; }
+.fanhunter .window-content .fh-indice .fh-lapiz { margin-left: auto; min-width: 40px; background: var(--rojo); }
+.fanhunter .window-content .fh-indice .fh-lapiz[aria-pressed=true] { background: var(--amarillo); color: var(--tinta); }
+
+.fh-portada { position: relative; display: grid; grid-template: 116px auto / 210px 1fr; gap: 0 26px; margin: 0 -18px 16px; padding: 22px 24px 0 30px; isolation: isolate; }
+.fh-escena { position: absolute; inset: 0 0 auto; height: 196px; z-index: -1; border-bottom: 4px solid var(--tinta); background: url("../assets/ciudad.svg") 50% 100% / cover no-repeat; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), 0 100%); }
+.fh-con-arte .fh-escena { background: #fff var(--fh-ciudad) 50% 82% / cover no-repeat; }
+.fanhunter .window-content .fh-retrato { grid-area: 1 / 1 / 3; align-self: start; width: 210px; height: 236px; object-fit: cover; object-position: 50% 12%; border: 5px solid #fff; outline: 4px solid var(--tinta); background: #fff; transform: rotate(-2.2deg); box-shadow: 8px 8px 0 rgb(0 0 0 / .38); cursor: pointer; }
+.fh-logo { grid-area: 1 / 2; justify-self: end; align-self: start; height: 104px; font: 400 76px/1.2 var(--grito); letter-spacing: .01em; color: var(--amarillo); -webkit-text-stroke: 12px var(--tinta); paint-order: stroke fill; transform: rotate(-4deg); filter: drop-shadow(5px 5px 0 rgb(0 0 0 / .45)); white-space: nowrap; }
+.fh-con-arte .fh-logo { width: 232px; font-size: 0; background: #fff var(--fh-logo) 50% / 100% 100%; border: 4px solid #fff; outline: 3px solid var(--tinta); filter: none; box-shadow: 6px 6px 0 rgb(0 0 0 / .38); transform: rotate(2.4deg); }
+.fh-quien { grid-area: 2 / 2; min-width: 0; padding-bottom: 4px; }
+.fh-corta { margin-top: -16px !important; }
+.fanhunter .window-content .fh-quien .fh-nombre, .fanhunter .window-content .fh-objeto-c .fh-nombre { height: 48px; padding: 0 12px; border: 3px solid var(--tinta); background: #fff; color: var(--rojo); font: oblique 10deg 700 27px/1 var(--titular); }
+.fh-arquetipo { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 8px 0 4px !important; font: 700 18px/1.2 var(--texto); }
+.fh-estatus { padding: 1px 9px; background: var(--tinta); color: #fff; font-size: 14px; }
+.fanhunter .window-content .fh-concepto { height: 28px; padding: 0; border: 0; border-bottom: 1.5px solid var(--gris); background: none; font: 700 16px/1 var(--bocadillo); }
+.fh-regla { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; }
+.fanhunter .window-content .fh-regla button { background: var(--amarillo); }
+.fh-regla.usada button { background: none; border-style: dashed; }
+.fh-regla button i { color: var(--rojo); }
+
+.fh-aviso { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 18px; padding: 12px 16px; border: 3px solid var(--tinta); background: var(--amarillo); }
+.fh-aviso p { margin: 0 !important; }
+
+/* Parada, pupas, potra y peequis */
+.fh-cuatro { display: flex; flex-wrap: wrap; gap: 12px; }
+.fh-pupas { flex: 1.5 1 270px; }
+.fh-potra { flex: 1.15 1 210px; }
+.fh-peequis { flex: 0 1 128px; }
+.fh-cuatro > div:not(.fh-parada) { padding: 9px 12px; border: 3px solid var(--rojo); background: #fff; min-width: 0; }
+.fh-parada { flex: 0 0 116px; position: relative; display: grid; place-content: center; text-align: center; min-height: 112px; isolation: isolate; line-height: 1; }
+.fh-parada::before, .fh-parada::after { content: ""; position: absolute; z-index: -1; inset: -8px -6px; background: var(--tinta); clip-path: polygon(50% 0, 60% 17%, 78% 5%, 78% 25%, 99% 22%, 86% 42%, 100% 55%, 82% 62%, 90% 84%, 68% 77%, 61% 100%, 47% 81%, 30% 97%, 28% 76%, 7% 82%, 17% 60%, 0 50%, 16% 39%, 4% 18%, 27% 23%, 28% 3%, 43% 17%); }
+.fh-parada::after { inset: 0 2px; background: var(--amarillo); }
+.fh-parada b { font: 400 46px/1 var(--grito); }
+.fh-parada span { font: 700 15px/1 var(--texto); }
+.fh-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.fh-cuenta { margin-left: auto; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.fanhunter .window-content .fh-cuenta input { width: 54px; height: 34px; padding: 0 2px; text-align: center; font: 700 21px/1 var(--texto); }
+.fanhunter .window-content .fh-cuenta input::placeholder { color: var(--gris); }
+.fh-estado { font: 700 15px/1.2 var(--bocadillo); }
+.fh-pupas.mal .fh-estado { color: var(--rojo); }
+.fh-vida { position: relative; display: block; height: 20px; margin: 7px 0; border: 3px solid var(--tinta); background: #ddd6c4; overflow: hidden; }
+.fh-vida :is(i, u) { position: absolute; inset: 0 auto 0 0; background: var(--rojo) url("../assets/trama-roja.svg"); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.fh-vida u { background: repeating-linear-gradient(-45deg, var(--tinta) 0 7px, #6b1713 7px 14px); }
+.fh-acciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0 !important; }
+.fh-treboles { display: flex; flex-wrap: wrap; gap: 0; margin: 6px -4px 0; }
+.fanhunter .window-content .fh-treboles button { min-height: 26px; width: 25px; padding: 0; border: 0; background: none; font-size: 19px; color: #d3ccb9; }
+.fanhunter .window-content .fh-treboles button.lleno { color: var(--verde); }
+.fanhunter .window-content .fh-treboles button:hover:not(:disabled) { background: none; transform: scale(1.15); }
+.fh-temporal { align-self: center; margin-left: 6px; padding: 0 8px; background: var(--verde); color: #fff; font-weight: 700; }
+.fh-peequis .fh-cuenta { margin: 0; }
+.fanhunter .window-content .fh-peequis .fh-cuenta input { width: 70px; }
+
+.fh-efectos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px !important; }
+.fh-efectos li { display: flex; align-items: center; gap: 6px; padding: 1px 2px 1px 10px; background: var(--naranja); border: 2px solid var(--tinta); }
+.fh-efectos li small { color: var(--tinta); }
+
+/* Atributos y habilidades: la rejilla de la hoja oficial */
+.fh-atributos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 14px; padding: 12px 14px 4px; border: 3px solid var(--rojo); background: #fff; }
+.fh-atributo { margin-bottom: 12px; min-width: 0; }
+.fh-capitulo { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; padding: 3px 4px; background: var(--cian) url("../assets/trama-cian.svg"); border-bottom: 3px solid var(--tinta); }
+.fh-capitulo > b { min-width: 32px; padding: 0 4px; background: var(--tinta); color: #fff; font: 400 27px/32px var(--grito); text-align: center; }
+.fh-capitulo.cambia > b { background: var(--rojo); }
+.fanhunter .window-content .fh-capitulo > input { width: 46px; flex: none; text-align: center; padding: 0 2px; font: 700 19px/1 var(--texto); }
+.fanhunter .window-content .fh-capitulo > :is(button, .fh-tit) { display: flex; align-items: center; flex: 1; min-width: 0; justify-content: flex-start; min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--tinta); font: oblique 10deg 700 16px/1.1 var(--titular); }
+.fanhunter .window-content .fh-capitulo > button:disabled { color: var(--tinta); }
+.fh-atributo li { display: flex; align-items: baseline; gap: 6px; padding: 0 2px; }
+.fh-atributo li:nth-child(even) { background: var(--cian-cl); }
+.fh-atributo li > b { flex: none; width: 24px; text-align: center; font-size: 18px; color: var(--rojo); font-variant-numeric: tabular-nums; }
+.fanhunter .window-content .fh-atributo li > button:not(.fh-mini) { flex: 1; min-width: 0; min-height: 28px; justify-content: flex-start; padding: 2px 4px; border: 0; background: none; font: 700 15px/1.15 var(--texto); text-align: left; display: block; }
+.fanhunter .window-content .fh-atributo li > button:disabled { color: var(--tinta); }
+.fanhunter .window-content .fh-atributo li > button:hover:not(:disabled) { background: var(--amarillo); }
+.fh-atributo li em { font-style: normal; font-weight: 500; }
+.fanhunter .window-content .fh-atributo li.cero > b { color: var(--gris); }
+.fanhunter .window-content .fh-atributo li.cero > :is(button, span) { font-weight: 500; color: var(--gris); }
+.fanhunter .window-content .fh-atributo li > input[type=number] { width: 42px; flex: none; height: 28px; padding: 0 2px; text-align: center; font-weight: 700; }
+.fh-atributo li:has(> input) { align-items: center; padding-block: 2px; }
+.fh-esp { flex: 1; min-width: 0; font-size: 14px; }
+.fanhunter .window-content .fh-esp input { height: 28px; font-size: 15px; padding: 0 5px; }
+.fanhunter .window-content .fh-anade { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.fanhunter .window-content .fh-anade button { border-style: dashed; min-height: 28px; font-size: 14px; }
+.fanhunter .window-content .fh-atributo li.fh-anade { margin: 0; background: none; padding: 2px; }
+.fanhunter .window-content .fh-atributo li.fh-anade > button { border: 2px dashed var(--gris); }
+
+/* Secciones: titular rojo en tinta sobre un marco de viñeta */
+.fh-panel-s { position: relative; }
+.fanhunter .window-content .fh-panel-s > h2, .fanhunter .window-content .fh-caja > h2 { display: block; width: fit-content; margin: 0 0 8px; padding: 3px 16px 3px 12px; background: var(--rojo); color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+.fh-panel-s > h2 b { font: 400 24px/1 var(--grito); color: var(--amarillo); margin-right: 4px; }
+.fh-barra { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px !important; }
+.fanhunter .window-content .fh-tabla { border-block: 3px solid var(--rojo); }
+.fh-tabla > li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
+.fanhunter .window-content .fh-tabla > li:nth-child(odd) { background: var(--cian-cl); }
+.fanhunter .window-content .fh-tabla > li:nth-child(even) { background: #fff; }
+.fh-tabla > li.encendido { box-shadow: inset 6px 0 0 var(--rojo); }
+.fanhunter .window-content .fh-icono { flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; background: none; }
+.fh-icono img { width: 44px; height: 44px; object-fit: cover; object-position: 50% 10%; }
+.fh-que { flex: 1; min-width: 0; line-height: 1.25; }
+.fh-que > b { font-size: 18px; }
+.fh-que > span { display: block; font-size: 15px; color: var(--gris); }
+.fh-tags em { display: inline-block; margin: 2px 4px 0 0; padding: 0 7px; border: 1.5px solid var(--tinta); background: var(--amarillo); color: var(--tinta); font: 700 13px/18px var(--texto); }
+.fh-valor { font: 400 30px/1 var(--grito); color: var(--rojo); }
+.fh-precio { white-space: nowrap; }
+.fanhunter .window-content .fh-cargador { min-width: 78px; font-size: 18px; font-variant-numeric: tabular-nums; }
+.fanhunter .window-content .fh-cargador i { font-size: 13px; }
+.fanhunter .window-content .fh-cargador.vacio { background: var(--amarillo); border-color: var(--rojo); color: var(--rojo-os); }
+.fanhunter .window-content .fh-mano { width: 38px; padding: 0; }
+.fanhunter .window-content .fh-mano[aria-pressed=false] { border-color: transparent; background: none; color: #a39c8a; }
+.fh-pasos { display: inline-flex; align-items: center; gap: 0; flex: none; }
+.fanhunter .window-content .fh-pasos button { width: 30px; min-height: 30px; padding: 0; font-size: 18px; }
+.fh-pasos > b { min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
+.fanhunter .window-content .fh-campo .fh-pasos button { min-height: 32px; }
+.fanhunter .window-content .fh-pasos input { width: 52px; height: 32px; border-inline: 0; text-align: center; font-weight: 700; appearance: textfield; }
+.fanhunter .window-content .fh-vacio { margin: 0; padding: 6px 2px; color: var(--gris); }
+
+.fh-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.fanhunter .window-content .fh-dos > section { margin: 0; }
+.fanhunter .window-content .fh-rasgos { display: flex; flex-direction: column; gap: 6px; }
+.fh-rasgos li { display: flex; align-items: center; gap: 8px; }
+.fanhunter .window-content .fh-rasgos li > button:not(.fh-mini) { flex: 0 1 auto; justify-content: flex-start; text-align: left; border-left: 8px solid var(--verde); }
+.fanhunter .window-content .fh-taras .fh-rasgos li > button:not(.fh-mini) { border-left-color: var(--naranja); }
+.fanhunter .window-content .fh-rasgos li.usada > button:not(.fh-mini) { border-style: dashed; border-left-style: solid; background: none; text-decoration: line-through; }
+.fanhunter .window-content .fh-rasgos button:disabled { color: var(--tinta); }
+
+.fh-panoja { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 18px; margin-bottom: 12px; }
+.fh-panoja > :is(label, p) { display: grid; gap: 2px; margin: 0 !important; }
+.fh-panoja > :is(label, p) > span { font-size: 14px; color: var(--gris); }
+.fh-panoja p b { font-size: 21px; line-height: 32px; }
+.fanhunter .window-content .fh-panoja input { width: 130px; font-weight: 700; font-size: 20px; }
+.fanhunter .window-content .fh-panoja button { margin-left: auto; }
+
+.fh-caja { padding: 14px 16px; border: 3px solid var(--tinta); background: var(--cian) url("../assets/trama-cian.svg"); }
+.fh-caja :is(prose-mirror, .editor-content) { background: none; }
+.fanhunter .window-content .fh-caja > :is(p, prose-mirror, div), .fanhunter .window-content .fh-caja > label { display: block; margin: 0 0 8px; padding: 8px 12px; background: rgb(255 255 255 / .9); }
+.fanhunter .window-content .fh-caja > p + p { margin-top: -8px; }
+.fanhunter .window-content .fh-caja prose-mirror { min-height: 60px; }
+.fanhunter .window-content .fh-caja prose-mirror.active { min-height: 260px; }
+.fh-ciudad { display: none; }
+.fh-con-arte .fh-ciudad { display: block; aspect-ratio: 1.62; border: 4px solid var(--tinta); background: var(--fh-cabecera) 50% / cover no-repeat; }
+
+/* ---------- Objetos, vehículos, tienda, panel ---------- */
+.fh-objeto-c { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.fanhunter .window-content .fh-objeto-c > img { flex: none; width: 92px; height: 92px; object-fit: cover; object-position: 50% 10%; outline: 3px solid var(--tinta); transform: rotate(-2deg); box-shadow: 5px 5px 0 rgb(0 0 0 / .3); }
+.fh-objeto-c > div { flex: 1; min-width: 0; }
+.fanhunter .window-content .fh-objeto-c .fh-nombre { font-size: 21px; height: 42px; }
+.fh-tipo { font-weight: 700; color: var(--gris); }
+.fanhunter .window-content .fh-objeto-c > input[type=search] { width: 190px; }
+.fh-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-bottom: 10px; align-items: end; }
+.fh-campos > .ancho { grid-column: 1 / -1; }
+.fanhunter .window-content .fh-campo { display: grid; gap: 3px; margin: 0; padding: 0; border: 0; }
+.fh-campo > :is(span:first-child, legend) { font: 700 15px/1.25 var(--texto); color: var(--tinta); padding: 0; }
+.fanhunter .window-content .fh-check { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 4px 0; line-height: 1.35; font-weight: 500; cursor: pointer; }
+.fh-check p { margin: 0 !important; }
+.fh-check.fijo { cursor: default; padding-left: 28px !important; }
+.fh-tres { display: flex; gap: 6px; }
+.fanhunter .window-content :is([hidden], .fh-tabla > li[hidden]) { display: none; }
+.fh-reparto dl { display: grid; grid-template-columns: repeat(4, auto); grid-auto-flow: column; grid-template-rows: auto auto; gap: 0 14px; margin: 0; text-align: center; }
+.fh-reparto :is(dt, dd) { margin: 0; }
+.fh-reparto dt { font-size: 14px; color: var(--gris); }
+.fh-reparto dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.fh-reparto .fh-vida { height: 12px; margin: 4px 0 0; border-width: 2px; }
+.fanhunter .window-content .fh-tienda-m { width: auto; }
+.fh-tienda .fh-que :is(select, input) { margin-top: 4px; max-width: 210px; }
+
+/* ---------- Creación ---------- */
+.fanhunter.fh-creacion .fh-pagina { padding-top: 0 !important; }
+.fh-cuentas { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; margin: 0 -18px 18px; padding: 10px 18px; border-bottom: 4px solid var(--tinta); background: var(--amarillo); }
+.fh-cuentas p { margin: 0 !important; line-height: 1.2; }
+.fh-cuentas p b { font: 400 25px/1 var(--grito); }
+.fh-cuentas > div { flex: 1 1 100%; order: 3; font: 700 16px/1.3 var(--bocadillo); min-height: 21px; }
+.fh-cuentas { padding-right: 116px; }
+.fanhunter .window-content .fh-cuentas > button { position: absolute; right: 18px; top: 50%; translate: 0 -50%; }
+.fanhunter .window-content .fh-cuentas > button:disabled { background: #e6c65d; color: var(--gris); border-style: dashed; }
+.fh-arquetipos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.fanhunter .window-content .fh-arquetipos button { flex-direction: column; justify-content: flex-start; gap: 4px; padding: 0 0 8px; border-width: 3px; }
+.fanhunter .window-content .fh-arquetipos img { width: 100%; height: 96px; object-fit: cover; object-position: 50% 20%; border-bottom: 3px solid var(--tinta); }
+body:not(.fh-con-arte) .fanhunter .window-content .fh-arquetipos img { object-fit: contain; background: #8d6bb0; }
+.fh-arquetipos b { font: oblique 10deg 700 15px/1.2 var(--titular); }
+.fh-arquetipos span { font-weight: 500; font-size: 14px; padding-inline: 4px; }
+.fanhunter .window-content .fh-arquetipos button[aria-pressed=true] { background: var(--rojo); color: #fff; }
+.fanhunter .window-content .fh-elegidos { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.fh-elegidos li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 4px 4px 10px; border: 2px solid var(--tinta); background: #fff; }
+.fanhunter .window-content .fh-elegidos :is(input, select) { flex: 1 1 130px; width: auto; }
+.fh-elegidos .fh-mini { margin-left: auto; }
+.fh-creacion .fh-atributos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fh-creacion .fh-atributo li { align-items: center; }
+.fh-creacion .fh-atributo li > span:not(.fh-pasos) { flex: 1; min-width: 0; }
+.fanhunter .window-content .fh-creacion .fh-pasos button { width: 28px; min-height: 28px; }
+.fh-creacion li .fa-star { color: var(--rojo); font-size: 12px; }
+
+/* ---------- Diálogos ---------- */
+.fanhunter.fh-dialogo .window-content { padding: 14px 16px; max-height: 82vh; overflow-y: auto; }
+.fh-dialogo .dialog-content { display: flex; flex-direction: column; gap: 10px; }
+.fanhunter.fh-dialogo .window-content .fh-campos { margin: 0; }
+.fanhunter .window-content .fh-reserva { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; padding: 6px 12px; background: var(--cian) url("../assets/trama-cian.svg"); border: 3px solid var(--tinta); }
+.fh-reserva span { font: 400 38px/1 var(--grito); color: var(--rojo-os); -webkit-text-stroke: 5px #fff; paint-order: stroke fill; }
+.fh-reserva b { font-size: 19px; }
+.fh-reserva small { flex-basis: 100%; padding: 2px 6px; background: rgb(255 255 255 / .9); color: var(--tinta) !important; }
+.fanhunter.fh-dialogo fieldset:not(.fh-campo) { margin: 0; padding: 4px 12px 8px; border: 2px solid var(--tinta); border-radius: 0; background: #fff; }
+.fanhunter .window-content fieldset:not(.fh-campo) legend { font: 700 15px/1.2 var(--texto); color: var(--rojo); padding: 0 6px; }
+.fh-dialogo summary { font-weight: 700; cursor: pointer; }
+.fh-dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.fanhunter .window-content .fh-pie, .fh-tarjeta .fh-pie { margin: 0; font-size: 15px; color: var(--gris); }
+.fanhunter .window-content .fh-ojo { margin: 0; padding: 6px 10px; background: var(--amarillo); border: 2px solid var(--tinta); font-weight: 700; }
+.fh-blancos li { display: flex; align-items: center; gap: 10px; }
+.fanhunter .window-content .fh-blancos img { width: 36px; height: 36px; object-fit: cover; }
+.fh-blancos span { margin-left: auto; font-weight: 700; }
+.fh-lista-larga { display: flex; flex-direction: column; gap: 10px; }
+.fh-lista-larga .fh-check > span { flex: 1; }
+.fh-check.no { color: var(--gris); }
+.fanhunter .form-footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.fanhunter .window-content .form-footer button { flex: 1; min-height: 42px; font-size: 17px; }
+
+/* ---------- Tarjetas de chat ---------- */
+.fh-mensaje.chat-message { --m: #161616; color: #161616; background: #fffdf4; border: 3px solid var(--m); border-radius: 0; box-shadow: none; }
+.fh-mensaje .message-header :is(.message-sender, .message-metadata, a, time, i, span, h4) { color: #161616; text-shadow: none; }
+.fh-tarjeta { color: var(--tinta); font: 500 16px/1.35 var(--texto); container-type: inline-size; }
+.fh-tarjeta p { margin: 0 0 6px; }
+.fh-tarjeta header { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 6px 8px; background: var(--cian) url("../assets/trama-cian.svg"); border: 3px solid var(--tinta); }
+.fh-tarjeta header img { flex: none; width: 48px; height: 48px; object-fit: cover; object-position: 50% 8%; border: 2px solid var(--tinta); background: #fff; }
+.fh-tarjeta header > div { min-width: 0; }
+.fh-tarjeta h3 { margin: 0; padding: 0; border: 0; color: var(--tinta); font: oblique 10deg 700 16px/1.2 var(--titular); }
+.fh-tarjeta header p { margin: 0; font-size: 15px; line-height: 1.25; }
+.fh-resultado { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+.fh-resultado strong { position: relative; min-width: 66px; padding: 2px 8px; background: var(--tinta); color: #fff; font: 400 44px/1.1 var(--grito); text-align: center; }
+.fh-grito { font: 400 31px/1 var(--grito); letter-spacing: .02em; color: var(--gris); transform: rotate(-3deg); }
+.fh-tarjeta.bien .fh-grito { color: var(--verde); }
+.fh-tarjeta .fh-grito.critico { color: var(--rojo); -webkit-text-stroke: 5px var(--amarillo); paint-order: stroke fill; font-size: 36px; }
+.fh-tarjeta .fh-grito.pifia { color: #7a4ba8; }
+.fh-dados { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 6px; }
+.fh-dados i { font-size: 23px; color: var(--tinta); }
+.fh-dados i.seis { color: var(--rojo); }
+.fh-tarjeta summary { cursor: pointer; font-weight: 700; margin-bottom: 4px; }
+.fh-mods, .fh-tarjeta ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.fh-nota ul { list-style: disc; padding-left: 20px; }
+.fh-tarjeta li { margin: 0 0 2px; }
+.fh-mods b { display: inline-block; min-width: 34px; }
+.fh-hecho { padding: 6px 10px; background: var(--amarillo); border: 2px solid var(--tinta); font-weight: 700; }
+.fh-botones { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.fh-tarjeta .fh-botones > button { flex: 1 1 auto; }
+.fh-tarjeta select { flex: 1 1 100%; width: 100%; height: 32px; padding: 0 6px; border: 2px solid var(--tinta); border-radius: 0; background: #fff; color: var(--tinta); font: 500 15px/1 var(--texto); }
+.fh-tarjeta select option { background: #fff; color: var(--tinta); }
+.fh-dano { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 6px 0; padding: 4px 10px 6px; background: var(--rojo) url("../assets/trama-roja.svg"); border: 3px solid var(--tinta); color: #fff; }
+.fh-dano strong { font: 400 40px/1 var(--grito); }
+.fh-tarjeta .fh-dano small { display: block; color: #fff; }
+.fh-dano .fh-dados { flex-basis: 100%; margin: 0; }
+.fh-dano .fh-dados i, .fh-dano .fh-dados i.seis { color: #fff; }
+.fh-tarjeta .fh-objetivos > li, .fh-duelo > li { display: grid; grid-template-columns: 40px 1fr; gap: 2px 8px; align-items: center; margin: 0 0 6px; padding: 6px; border: 2px solid var(--tinta); background: #fff; }
+.fh-objetivos > li > img, .fh-duelo > li > img { width: 40px; height: 40px; object-fit: cover; object-position: 50% 8%; border: 0; }
+.fh-objetivos > li > div > :is(b, span), .fh-duelo > li > div > :is(b, span:not(.fh-dados)) { display: block; line-height: 1.25; }
+.fh-objetivos .fh-botones, .fh-duelo .fh-botones { grid-column: 1 / -1; margin: 2px 0 0; }
+.fh-objetivos .evitado { background: var(--cian-cl); border-style: dashed; }
+.fh-quita { font-weight: 700; }
+.fh-tarjeta .fh-duelo { list-style: none; margin: 0 0 6px; padding: 0; }
+.fh-duelo > li { grid-template-columns: 40px 1fr auto; position: relative; }
+.fh-duelo > li > strong { font: 400 34px/1 var(--grito); }
+.fh-duelo > li > em { grid-column: 1 / -1; font: 400 21px/1 var(--grito); color: var(--rojo); }
+.fh-duelo .gana { border-width: 4px; background: #fff4c7; }
+
+/* ---------- Estrecho y sin movimiento ---------- */
+@container (max-width: 720px) {
+  .fh-atributos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fh-portada { grid-template-columns: 150px 1fr; gap: 0 18px; padding-left: 24px; }
+  .fanhunter .window-content .fh-indice button { padding-inline: 5px; }
+  .fh-parada { flex-basis: 108px; }
+  .fanhunter .window-content .fh-retrato { width: 150px; height: 190px; }
+  .fh-logo { font-size: 54px; height: 84px; }
+  .fh-con-arte .fh-logo { width: 187px; }
+  .fh-indice { flex-wrap: wrap; }
+  .fh-reparto li { flex-wrap: wrap; }
+  .fh-arquetipos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 520px) {
+  .fh-dos { grid-template-columns: minmax(0, 1fr); }
+  .fh-tabla > li { flex-wrap: wrap; }
+  .fh-tabla > li .fh-que { flex-basis: calc(100% - 60px); }
+  .fanhunter .window-content .fh-quien .fh-nombre { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .fanhunter *, .fh-tarjeta * { transition: none !important; } }
