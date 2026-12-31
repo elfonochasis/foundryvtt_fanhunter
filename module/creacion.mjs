@@ -50,7 +50,7 @@ export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
       })),
       poderes: poderes.map(p => ({ ...p, nombre: p.doc.name, coste: p.doc.system.coste, pide: p.doc.system.pide, html: p.doc.system.descripcion })), regaloPoder: rp?.name, regaloCona: rc?.name, regaloPide: (rp ?? rc)?.system.pide,
       conas: conas.map(c => ({ ...c, nombre: c.doc.name, pide: c.doc.system.pide, atributo: c.doc.system.clave === "superatributo", html: c.doc.system.descripcion })), taras: taras.map(t => ({ ...t, nombre: t.doc.name, pide: t.doc.system.pide, html: t.doc.system.descripcion })),
-      menuPoderes: d.poderes.map(fila), menuConas: d.conas.map(fila), menuTaras: d.taras.map(fila), lista: r.faltas.length === 0
+      menuPoderes: d.poderes.map(fila), menuConas: d.conas.map(fila), menuTaras: d.taras.map(fila), lista: r.faltas.length === 0, esDJ: game.user.isGM
     };
   }
   _onRender(c, o) {

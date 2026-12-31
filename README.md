@@ -10,6 +10,8 @@ Sistema no oficial para jugar a *Fanhunter, el juego de rol epicodecadente* (3.�
 
 ![Ficha y tarjetas de chat](docs/capturas/portada.jpg)
 
+**[Wiki con todas las guías](docs/wiki/Home.md)**
+
 ## Instalación
 
 En Foundry VTT: **Configuración → Sistemas de juego → Instalar sistema** y pega la URL de manifiesto:
@@ -98,6 +100,7 @@ En **Configurar ajustes → Fanhunter → Soporte y otros sistemas**, o en la se
 npm install
 npm run check   # rutas, plantillas, iconos y acciones
 npm test        # reglas, partida, fichas y compendios
+node tools/trampas.mjs   # fallos conocidos de Foundry
 npm run packs   # compila contenido/ en packs/ para usarlo en local
 ```
 
