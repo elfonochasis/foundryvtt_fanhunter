@@ -336,3 +336,8 @@ body:not(.fh-con-arte) .fanhunter .window-content .fh-arquetipos img { object-fi
   .fanhunter .window-content .fh-quien .fh-nombre { --cuerpo: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .fanhunter *, .fh-tarjeta * { transition: none !important; } }
+
+/* Texto largo de un <prose-mirror toggled> cerrado: que crezca con la hoja en vez de quedarse en un recuadro con su propio scroll. */
+prose-mirror.inactive { height: auto; overflow: visible; }
+prose-mirror.inactive > .editor-content { position: relative; height: auto; overflow: visible; inset: auto; }
+prose-mirror.active { min-height: 260px; }
