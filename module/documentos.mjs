@@ -54,6 +54,7 @@ export class FHActor extends Actor {
   async herir(cantidad, { motivo = "" } = {}) {
     if (cantidad <= 0) return 0;
     await this.update({ "system.pupas.value": this.system.pupas.value - cantidad });
+    await this.ajuste;
     if (this.esPersonaje && this.system.punteria.asaltos) await this.apuntar(null); // Sufrir daño desconcentra (90).
     if (this.esPersonaje) Hooks.callAll(`${ID}.herido`, this, cantidad, motivo);
     return cantidad;
@@ -64,7 +65,9 @@ export class FHActor extends Actor {
     return Math.max(0, nuevo - value);
   }
 
-  async poner(estado, active = true) { if (this.statuses.has(estado) !== active) await this.toggleStatusEffect(estado, { active }); }
+  /** Uno detrás de otro: ajustarEstado corre por su cuenta y dos a la vez borrarían el mismo efecto. */
+  poner(estado, active = true) { return this.#cola = this.#cola.catch(() => {}).then(() => (this.statuses.has(estado) !== active ? this.toggleStatusEffect(estado, { active }) : null)); }
+  #cola = Promise.resolve();
 
   /** El token sigue a las pupas: machacado, muerto (o en coma, si el modo es Chorra-pulp) y vuelta a la normalidad. */
   async ajustarEstado() {
@@ -78,7 +81,7 @@ export class FHActor extends Actor {
     super._onUpdate(cambios, opciones, usuario);
     const h = foundry.utils.getProperty(cambios, "system.pupas.value");
     if (h !== undefined && opciones.fhAntes !== undefined && opciones.fhAntes !== h) this.#flotar(h - opciones.fhAntes);
-    if (game.userId === usuario && h !== undefined) this.ajustarEstado();
+    if (game.userId === usuario && h !== undefined) this.ajuste = this.ajustarEstado();
   }
   async _preUpdate(cambios, opciones, usuario) {
     if (foundry.utils.hasProperty(cambios, "system.pupas.value")) opciones.fhAntes = this.system.pupas.value;
@@ -93,6 +96,8 @@ export class FHActor extends Actor {
 
   /** Con qué se paga: primero la potra temporal de Tácticas. */
   get potraDisponible() { return this.system.potra.value + this.system.potra.temporal; }
+  /** Con un superpoder Concentrado activo, la potra solo vale para sus tiradas (46). */
+  potraPara(poder = "") { return this.concentrado && this.concentrado.id !== poder ? 0 : this.potraDisponible; }
   async gastarPotra(n = 1) {
     const { value, temporal } = this.system.potra;
     if (value + temporal < n) return false;

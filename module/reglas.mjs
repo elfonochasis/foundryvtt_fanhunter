@@ -95,6 +95,8 @@ export function enChorrazo(p, a, b, ancho) {
 
 /* ---------- Creación de narizones (15-34) ---------- */
 
+const dados = n => `${n} ${n === 1 ? "dado" : "dados"}`, puntos = n => `${n} ${n === 1 ? "punto" : "puntos"}`, quedan = n => `Te ${n === 1 ? "queda" : "quedan"} ${dados(n)}`;
+
 /**
  * Revisa una creación a medias y devuelve las cuentas y lo que falta.
  * e = { atributos, habilidades: {clave: dados}, especialidades: [{hab, nombre, dados}], arquetipo: {obligatorios, minimo, total, libresPoder, maximo, puntosPoder} | null,
@@ -103,7 +105,7 @@ export function enChorrazo(p, a, b, ancho) {
 export function revisarCreacion(e) {
   const faltas = [], a = e.arquetipo, veces = k => e.conas.filter(c => c.clave === k).length;
   const suma = Object.values(e.atributos).reduce((s, n) => s + n, 0);
-  if (suma !== 20) faltas.push(suma < 20 ? `Te quedan ${20 - suma} dados de atributos.` : `Te has pasado en ${suma - 20} dados de atributos.`);
+  if (suma !== 20) faltas.push(suma < 20 ? `${quedan(20 - suma)} de atributos.` : `Te has pasado en ${dados(suma - 20)} de atributos.`);
   const atributos = { ...e.atributos };
   for (const k of e.superatributos) atributos[k]++;
   const superatributo = veces("superatributo");
@@ -132,11 +134,11 @@ export function revisarCreacion(e) {
   const total = (a?.total ?? 0) + perro, enObligatorias = filas.filter(f => a?.obligatorios.includes(f.hab)).reduce((s, f) => s + f.dados, 0);
   if (!a) faltas.push("Elige un arquetipo.");
   else {
-    if (deLibres > a.libresPoder) faltas.push(a.libresPoder ? `Solo puedes pasar ${a.libresPoder} dados a superpoderes; te sobran ${deLibres - a.libresPoder} puntos de gasto.` : `Te pasas en ${deLibres} puntos de superpoderes.`);
+    if (deLibres > a.libresPoder) faltas.push(a.libresPoder ? `Solo puedes pasar ${a.libresPoder} dados a superpoderes; te pasas en ${puntos(deLibres - a.libresPoder)} de superpoderes.` : `Te pasas en ${puntos(deLibres)} de superpoderes.`);
     if (a.puntosPoder && poder < a.puntosPoder) faltas.push(`Tienes que gastar ${a.puntosPoder} puntos de superpoderes: faltan ${a.puntosPoder - poder}.`);
     if (enObligatorias < a.minimo) faltas.push(`Al menos ${a.minimo} dados van a las habilidades del arquetipo: faltan ${a.minimo - enObligatorias}.`);
-    const quedan = total - gastados - deLibres;
-    if (quedan) faltas.push(quedan > 0 ? `Te quedan ${quedan} dados de habilidad.` : `Te has pasado en ${-quedan} dados de habilidad.`);
+    const resto = total - gastados - deLibres;
+    if (resto) faltas.push(resto > 0 ? `${quedan(resto)} de habilidad.` : `Te has pasado en ${dados(-resto)} de habilidad.`);
   }
   const conas = e.conas.filter(c => !c.regalo).length, taras = e.taras.length;
   if (conas > 3) faltas.push("Como mucho tres coñas.");

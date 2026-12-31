@@ -286,7 +286,7 @@ async function abrirCompeticion(actor, prep, op) {
   const contra = op.contra ?? (HABILIDADES[prep.r.clave]?.contra ? `habilidad:${HABILIDADES[prep.r.clave].contra}` : prep.r.prueba.startsWith("atributo") ? prep.r.prueba : "");
   return crearTarjeta("competicion", { motivo: prep.motivo, contra, nota: op.nota ?? "", participantes: [participante(actor, prep, t)] }, { actor, rolls: t.roll ? [t.roll] : [] });
 }
-const participante = (actor, prep, t) => ({ uuid: actor.uuid, nombre: actor.name, img: actor.img, prueba: `${prep.r.nombre} ${prep.dados}d`, total: t.total, dados: t.dados, potra: 0 });
+const participante = (actor, prep, t) => ({ uuid: actor.uuid, nombre: actor.name, img: actor.img, prueba: `${prep.r.nombre} ${prep.dados}d`, total: t.total, dados: t.dados, potra: 0, sinPotra: !!actor.concentrado && actor.concentrado.id !== prep.r.clave });
 const nombrePrueba = p => { const [c, k] = p.split(":"); return c === "habilidad" ? HABILIDADES[k]?.nombre : c === "atributo" ? { agallas: "Agallas", musculos: "Músculos", hostias: "Hostias" }[k] ?? k : ""; };
 VISTAS.competicion = d => {
   const r = clasificar(d.participantes), con = ajuste("criticos"), abierta = d.participantes.length < 2;
@@ -360,7 +360,7 @@ Object.assign(BOTONES, {
     }
   },
   potraCompeticion: {
-    puede: (d, _m, x) => { const p = d.participantes[x.i]; return !!p && d.participantes.length > 1 && esMio(p.uuid) && (actorDe(p.uuid)?.potraDisponible ?? 0) > 0; },
+    puede: (d, _m, x) => { const p = d.participantes[x.i]; return !!p && !p.sinPotra && d.participantes.length > 1 && esMio(p.uuid) && (actorDe(p.uuid)?.potraDisponible ?? 0) > 0; },
     async hacer(m, d, { i }) {
       const p = d.participantes[i];
       if (!(await actorDe(p.uuid).gastarPotra())) return avisar("No te queda potra.");

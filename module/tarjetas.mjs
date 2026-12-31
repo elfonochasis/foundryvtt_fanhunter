@@ -10,6 +10,19 @@ export const dialogo = (titulo, content, buttons, { icon = "fa-solid fa-dice-six
 export const confirmar = (titulo, texto) => DialogV2.confirm({ classes: [ID, "fh-dialogo"], window: { title: titulo }, content: `<p>${esc(texto)}</p>`, rejectClose: false });
 export const boton = (action, label, icon, callback, extra = {}) => ({ action, label, icon: `fa-solid ${icon}`, callback, ...extra });
 
+const enMarcha = new Set();
+/** Un segundo clic con la acción a medias no la repite (comprar dos veces, tirar dos veces): trae al frente la pregunta que esté abierta. */
+export async function unaVez(clave, fn) {
+  if (enMarcha.has(clave)) return void [...foundry.applications.instances.values()].filter(a => a.element?.classList.contains("fh-dialogo")).at(-1)?.bringToFront();
+  enMarcha.add(clave);
+  try { return await fn(); } finally { enMarcha.delete(clave); }
+}
+/** Lo mismo para las acciones de una ventana. Las que no devuelven una promesa (sumar, restar…) no se frenan. */
+export const unaVezCada = acciones => Object.fromEntries(Object.entries(acciones).map(([k, fn]) => [k, function (ev, el) {
+  const fila = el?.closest("[data-item-id],[data-uuid]")?.dataset;
+  return unaVez([this.id, k, el?.dataset.prueba ?? el?.dataset.id, fila?.itemId ?? fila?.uuid].join(), () => fn.call(this, ev, el));
+}]));
+
 /** Clases de tarjeta: cada una dice cómo se ven sus datos antes de pintarlos. */
 export const VISTAS = {};
 const contenido = (tipo, datos) => pintar(`chat-${tipo}`, VISTAS[tipo]?.(datos) ?? datos);
@@ -61,7 +74,7 @@ export const PETICIONES = {
   /** Un narizón entra (o actualiza su tirada) en una competición. */
   participar: ({ id, p }, usuario) => enCola(async () => {
     mio(p.uuid, usuario);
-    const m = tarjeta(id, "competicion"), d = datosDe(m), limpio = { uuid: String(p.uuid), nombre: String(p.nombre).slice(0, 80), img: String(p.img), prueba: String(p.prueba).slice(0, 80), total: Number(p.total) || 0, dados: p.dados.map(Number).slice(0, 80), potra: Number(p.potra) || 0 };
+    const m = tarjeta(id, "competicion"), d = datosDe(m), limpio = { uuid: String(p.uuid), nombre: String(p.nombre).slice(0, 80), img: String(p.img), prueba: String(p.prueba).slice(0, 80), total: Number(p.total) || 0, dados: p.dados.map(Number).slice(0, 80), potra: Number(p.potra) || 0, sinPotra: !!p.sinPotra };
     const i = d.participantes.findIndex(x => x.uuid === limpio.uuid);
     if (i < 0) d.participantes.push(limpio); else d.participantes[i] = limpio;
     await repintar(m, d);

@@ -5,7 +5,7 @@ import { canguelo, chequeo } from "./chequeo.mjs";
 import { enfurecer } from "./combate.mjs";
 import { crear } from "./creacion.mjs";
 import { aguante, abrirTienda, alcanceTexto, curarse, danoTexto, gastarPeequis, porcentaje } from "./mesa.mjs";
-import { avisar, boton, confirmar, dialogo, esc, nota, tirarDados } from "./tarjetas.mjs";
+import { avisar, boton, confirmar, dialogo, esc, nota, tirarDados, unaVezCada } from "./tarjetas.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -16,12 +16,12 @@ const miles = n => new Intl.NumberFormat("es", { useGrouping: "always" }).format
 const Comun = Base => class extends HandlebarsApplicationMixin(Base) {
   static DEFAULT_OPTIONS = {
     classes: [ID, "fh-hoja"], window: { resizable: true }, form: { submitOnChange: true, closeOnSubmit: false },
-    actions: {
+    actions: unaVezCada({
       editar() { this.editando = !this.editando; this.render(); },
       abrirItem(_e, el) { itemDe(this, el)?.sheet.render({ force: true }); },
       async borrarItem(_e, el) { const i = itemDe(this, el); if (i && await confirmar(`Borrar «${i.name}»`, "No se puede deshacer.")) await i.delete(); },
       irA(_e, el) { this.element.querySelector(`[data-seccion="${el.dataset.a}"]`)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
-    }
+    })
   };
   editando = false;
   async _prepareContext(o) {
@@ -37,11 +37,11 @@ const TIPOS_NUEVOS = { arma: "Arma nueva", superpoder: "Superpoder nuevo", cona:
 class HojaPersonaje extends Comun(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["fh-personaje"], position: { width: 860, height: 900 },
-    actions: {
-      tirar(ev, el) { chequeo(this.document, el.dataset.prueba, { rapido: ev.shiftKey }); },
-      atacar(ev, el) { atacar(this.document, itemDe(this, el), { rapido: ev.shiftKey }); },
-      desarmado(ev) { atacar(this.document, null, { rapido: ev.shiftKey }); },
-      recargar(_e, el) { recargar(this.document, itemDe(this, el)); },
+    actions: unaVezCada({
+      tirar(ev, el) { return chequeo(this.document, el.dataset.prueba, { rapido: ev.shiftKey }); },
+      atacar(ev, el) { return atacar(this.document, itemDe(this, el), { rapido: ev.shiftKey }); },
+      desarmado(ev) { return atacar(this.document, null, { rapido: ev.shiftKey }); },
+      recargar(_e, el) { return recargar(this.document, itemDe(this, el)); },
       equipar(_e, el) { const i = itemDe(this, el); i.update({ "system.equipada": !i.system.equipada }); },
       async vestir(_e, el) { const i = itemDe(this, el), pone = !i.system.puesta; await this.document.updateEmbeddedDocuments("Item", this.document.de("armadura").map(a => ({ _id: a.id, "system.puesta": pone && a.id === i.id }))); },
       poder(ev, el) { return usarPoder(this.document, itemDe(this, el), ev); },
@@ -49,21 +49,21 @@ class HojaPersonaje extends Comun(ActorSheetV2) {
       rasgo(ev, el) { return usarRasgo(this.document, itemDe(this, el), ev); },
       regla() { return usarRegla(this.document); },
       potra(_e, el) { const s = this.document.system.potra, n = Number(el.dataset.n); this.document.update({ "system.potra.value": s.value === n ? n - 1 : n }); },
-      canguelo(ev) { canguelo(this.document, { rapido: ev.shiftKey }); },
-      curarse() { curarse(this.document); }, peequis() { gastarPeequis(this.document); }, tienda() { abrirTienda(this.document); }, crear() { crear(this.document); }, furia() { enfurecer(this.document); },
+      canguelo(ev) { return canguelo(this.document, { rapido: ev.shiftKey }); },
+      curarse() { return curarse(this.document); }, peequis() { return gastarPeequis(this.document); }, tienda() { abrirTienda(this.document); }, crear() { crear(this.document); }, furia() { return enfurecer(this.document); },
       async defensaTotal() { const a = this.document, si = !a.statuses.has("defensaTotal"); await a.poner("defensaTotal", si); if (si) await nota("Se centra en defenderse", `${a.name} podrá usar Defensa contra todos los ataques que le vengan hasta su próximo turno.`, { actor: a }); },
-      tacticas(ev) { chequeo(this.document, "habilidad:tacticas", { rapido: ev.shiftKey, dificultad: 10, fija: true, motivo: "Dar órdenes a gritos", despues: { tipo: "tacticas" } }); },
-      apagarse(ev) { chequeo(this.document, "habilidad:cabriolas", { rapido: ev.shiftKey, dificultad: 15, fija: true, motivo: "Apagarse", despues: { tipo: "apagarse" } }); },
+      tacticas(ev) { return chequeo(this.document, "habilidad:tacticas", { rapido: ev.shiftKey, dificultad: 10, fija: true, motivo: "Dar órdenes a gritos", despues: { tipo: "tacticas" } }); },
+      apagarse(ev) { return chequeo(this.document, "habilidad:cabriolas", { rapido: ev.shiftKey, dificultad: 15, fija: true, motivo: "Apagarse", despues: { tipo: "apagarse" } }); },
       calmarse() { this.document.poner("cables", false); },
-      marcha(ev) { chequeo(this.document, "habilidad:atletismo", { rapido: ev.shiftKey, dificultad: 15, fija: true, motivo: "Forzar la marcha (con Absurda, el quíntuple)", despues: { tipo: "marcha" } }); },
-      nuevoItem(_e, el) { const t = el.dataset.tipo; this.document.createEmbeddedDocuments("Item", [{ name: TIPOS_NUEVOS[t], type: t }], { renderSheet: true }); },
+      marcha(ev) { return chequeo(this.document, "habilidad:atletismo", { rapido: ev.shiftKey, dificultad: 15, fija: true, motivo: "Forzar la marcha (con Absurda, el quíntuple)", despues: { tipo: "marcha" } }); },
+      nuevoItem(_e, el) { const t = el.dataset.tipo; return this.document.createEmbeddedDocuments("Item", [{ name: TIPOS_NUEVOS[t], type: t }], { renderSheet: true }); },
       nuevaEsp(_e, el) { this.document.update({ "system.especialidades": [...this.document.system.toObject().especialidades, { id: foundry.utils.randomID(), hab: el.dataset.hab, nombre: "", dados: 1 }] }); },
       quitarEsp(_e, el) { this.document.update({ "system.especialidades": this.document.system.toObject().especialidades.filter(e => e.id !== el.dataset.id) }); },
       cantidad(_e, el) { const i = itemDe(this, el), k = i.type === "municion" ? "unidades" : "cantidad"; i.update({ [`system.${k}`]: Math.max(0, i.system[k] + Number(el.dataset.d)) }); },
       usarEquipo(_e, el) { return usarEquipo(this.document, itemDe(this, el)); },
       cloaquero() { return cloaquero(this.document); },
       retrato() { new foundry.applications.apps.ImagePopout({ src: this.document.img, window: { title: this.document.name } }).render({ force: true }); }
-    }
+    })
   };
   static PARTS = { hoja: { template: `${RUTA}/templates/personaje.hbs`, scrollable: [""] } };
 
@@ -221,11 +221,11 @@ async function cloaquero(actor) {
 export class HojaVehiculo extends Comun(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["fh-vehiculo"], position: { width: 600, height: 640 }, window: { icon: "fa-solid fa-car-side" },
-    actions: {
+    actions: unaVezCada({
       async conducir(ev) { const a = await fromUuid(this.document.system.conductor); const e = a && vehiculosDe(a)[0]; if (!a) return avisar("Suelta aquí al narizón que conduce."); return chequeo(a, e ? `especialidad:${e.id}` : "atributo:reflejos", { rapido: ev.shiftKey, motivo: `Conducir ${this.document.name}` }); },
       async marcha(ev) { const a = await fromUuid(this.document.system.conductor); const e = a && vehiculosDe(a)[0]; if (!a) return avisar("Suelta aquí al narizón que conduce."); return chequeo(a, e ? `especialidad:${e.id}` : "atributo:reflejos", { rapido: ev.shiftKey, dificultad: 15, fija: true, motivo: `Forzar la marcha con ${this.document.name}`, despues: { tipo: "marcha" } }); },
       bajar() { this.document.update({ "system.conductor": "" }); }
-    }
+    })
   };
   static PARTS = { hoja: { template: `${RUTA}/templates/vehiculo.hbs`, scrollable: [""] } };
   async _prepareContext(o) {

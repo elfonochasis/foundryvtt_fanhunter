@@ -2,7 +2,7 @@
 <header class="fh-portada fh-corta">
   <div class="fh-escena" aria-hidden="true"></div>
   <img class="fh-retrato" src="{{doc.img}}" alt="{{doc.name}}" {{#if editable}}data-action="editImage" data-edit="img"{{/if}}>
-  <div class="fh-quien"><input class="fh-nombre" type="text" name="name" value="{{source.name}}" aria-label="Nombre" {{disabled (not editable)}}>
+  <div class="fh-quien"><input class="fh-nombre" style="--letras: {{source.name.length}}" type="text" name="name" value="{{source.name}}" aria-label="Nombre" {{disabled (not editable)}}>
   <p class="fh-arquetipo">{{#if conductor}}Conduce {{conductor.name}}{{else}}Suelta aquí a quien conduce{{/if}}</p></div>
 </header>
 <section class="fh-cuatro">

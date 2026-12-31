@@ -1,8 +1,8 @@
 <div class="fh-pagina">
 <aside class="fh-cuentas{{#if lista}} lista{{/if}}" aria-live="polite">
-  <p><b>{{r.suma}}</b> de 20 en atributos</p><p><b>{{r.gastados}}</b> de {{r.total}} en habilidades{{#if r.deLibres}}, {{r.deLibres}} a superpoderes{{/if}}</p>{{#if (or r.poder r.bolsa)}}<p><b>{{r.poder}}</b> puntos de superpoderes{{#if r.bolsa}}, {{r.bolsa}} regalados{{/if}}</p>{{/if}}<p><b>{{r.conas}}</b> coñas y <b>{{r.taras}}</b> taras</p>
+  <p><b>{{r.suma}}</b> de 20 en atributos</p><p><b>{{r.gastados}}</b> de {{r.total}} en habilidades{{#if r.deLibres}}, {{r.deLibres}} a superpoderes{{/if}}</p>{{#if (or r.poder r.bolsa)}}<p><b>{{r.poder}}</b> puntos de superpoderes{{#if r.bolsa}}, {{r.bolsa}} regalados{{/if}}</p>{{/if}}<p><b>{{r.conas}}</b> {{#if (eq r.conas 1)}}coña{{else}}coñas{{/if}} y <b>{{r.taras}}</b> {{#if (eq r.taras 1)}}tara{{else}}taras{{/if}}</p>
   <div>{{#if lista}}Todo cuadra. Es acojonante.{{else}}{{r.faltas.[0]}}{{/if}}</div>
-  <button type="button" class="fh-grande" data-action="terminar" {{disabled (and (not lista) (not @root.user.isGM))}}>¡Listo!</button>
+  <button type="button" class="fh-grande" data-action="terminar" {{disabled (and (not lista) (not esDJ))}}>¡Listo!</button>
 </aside>
 <section class="fh-panel-s"><h2><b>1</b> Concepto</h2><label class="fh-campo ancho"><span>¿De qué va {{actor.name}}?</span><input type="text" data-campo="concepto" value="{{e.concepto}}" placeholder="Una mezcla de Galadriel y Torrente"></label></section>
 <section class="fh-panel-s"><h2><b>2</b> Arquetipo</h2><div class="fh-arquetipos">{{#each arquetipos}}<button type="button" data-action="arquetipo" data-uuid="{{uuid}}" aria-pressed="{{sel}}" data-tooltip="{{html}}"><img src="{{img}}" alt=""><b>{{nombre}}</b><span>{{regla}}</span></button>{{/each}}</div>

@@ -37,3 +37,7 @@ test("los diálogos llevan los campos que se leen", async () => {
   assert.ok(f.elements.precision.value, "La Precisión que casa con el arma viene elegida");
   await B.gastarPeequis(new B.FHActor(structuredClone(leerPack("narizones")[0]))); assert.ok(dom(sim.ultimoDialogo.content).querySelector("form").elements.que);
 });
+test("al crear, el Animador puede terminar aunque falten cosas", async () => {
+  const c = new B.Creacion({ actor: new B.FHActor({ name: "X", type: "narizon" }) });
+  assert.equal(dom(pintar("templates/creacion.hbs", await c._prepareContext())).querySelector("[data-action=terminar]").disabled, false);
+});

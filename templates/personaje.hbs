@@ -9,7 +9,7 @@
   <img class="fh-retrato" src="{{actor.img}}" alt="{{actor.name}}" {{#if editando}}data-action="editImage" data-edit="img"{{else}}data-action="retrato"{{/if}}>
   <div class="fh-logo" role="img" aria-label="Fanhunter">Fanhunter</div>
   <div class="fh-quien">
-    <input class="fh-nombre" type="text" name="name" value="{{source.name}}" placeholder="Nombre" aria-label="Nombre" {{disabled (not editable)}}>
+    <input class="fh-nombre" style="--letras: {{source.name.length}}" type="text" name="name" value="{{source.name}}" placeholder="Nombre" aria-label="Nombre" {{disabled (not editable)}}>
     <p class="fh-arquetipo">{{#if arq}}{{arq.titulo}}{{else if system.detalle}}{{system.detalle}}{{else if nj}}Sin arquetipo{{/if}}{{#unless nj}}<span class="fh-estatus">{{lookup estatus system.estatus}}</span>{{/unless}}</p>
     {{#if (or editando system.concepto)}}<input class="fh-concepto" type="text" name="system.concepto" value="{{source.system.concepto}}" placeholder="Mierdas de trasfondo: ¿de qué va este narizón?" aria-label="Trasfondo" {{disabled (not editable)}}>{{/if}}
     {{#if regla}}<div class="fh-regla{{#if regla.usado}} usada{{/if}}"><button type="button" data-action="regla" {{disabled (not editable)}} data-tooltip="{{regla.html}}"><i class="fa-solid fa-star"></i> {{regla.nombre}}</button>{{#if regla.periodo}}<small>{{#if regla.usado}}Ya usada{{else}}{{regla.periodoTexto}}{{/if}}</small>{{/if}}</div>{{/if}}
