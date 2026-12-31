@@ -2,7 +2,7 @@
 import { ID } from "./config.mjs";
 import { penaMachacado } from "./reglas.mjs";
 import { chequeo, nombreEstado } from "./chequeo.mjs";
-import { nota, tirarDados } from "./tarjetas.mjs";
+import { nota, tirarDados, unaVez } from "./tarjetas.mjs";
 
 /** En los empates actúa antes un NJ que un NNJ (84). */
 const orden = a => (a?.esPersonaje ? a.atributo("reflejos") + (a.type === "narizon" ? 0.5 : 0) : 0);
@@ -40,12 +40,17 @@ export async function alCambiarTurno(combate, previo, ahora) {
   // Nuevo asalto: se deshacen la emboscada y los que se colaron.
   if (ahora && previo && ahora.round > previo.round) {
     const mal = combate.combatants.filter(x => x.getFlag(ID, "restaurar") || (previo.round === 1 && x.getFlag(ID, "emboscador")));
-    if (mal.length) await combate.updateEmbeddedDocuments("Combatant", mal.map(x => ({ _id: x.id, initiative: orden(x.actor), [`flags.${ID}`]: { restaurar: false, emboscador: false } })));
+    if (mal.length) {
+      // Sin combatTurn, el núcleo conserva a quien tenía el turno: si pasa al final de la lista, los demás pierden el asalto entero.
+      await combate.updateEmbeddedDocuments("Combatant", mal.map(x => ({ _id: x.id, initiative: orden(x.actor), [`flags.${ID}`]: { restaurar: false, emboscador: false } })), { combatTurn: ahora.turn });
+      if (combate.combatant?.id !== c?.id) return; // El turno ya es de otro y su cambio llega aparte.
+    }
   }
   if (a?.esPersonaje) await empezarTurno(a, c, combate);
 }
 
 export async function empezarTurno(a, c, combate) {
+  if (a.statuses.has("muerto")) return;
   const s = a.system, lineas = [];
   if (a.statuses.has("defensaTotal")) await a.poner("defensaTotal", false);
   // La potra temporal de Tácticas dura hasta el turno de quien la dio (94): se simplifica a un asalto de quien la recibe.
@@ -71,7 +76,7 @@ export async function empezarTurno(a, c, combate) {
     if (!queda) await a.poner(loco, false);
   } else if (loco === "histerico") lineas.push("Está histérico: solo piensa en alejarse de lo que le ha asustado.");
   const v = s.pupas.value;
-  if (a.statuses.has("muerto") || a.statuses.has("coma") || a.statuses.has("inconsciente")) { if (lineas.length) await nota(a.name, "", { actor: a, lista: lineas }); return; }
+  if (a.statuses.has("coma") || a.statuses.has("inconsciente")) { if (lineas.length) await nota(a.name, "", { actor: a, lista: lineas }); return; }
   if (c?.getFlag(ID, "emboscado") && combate?.round === 1) await chequeo(a, "habilidad:alerta", { rapido: true, dificultad: 15, fija: true, motivo: "Reaccionar a la emboscada", despues: { tipo: "emboscada" } });
   if (v <= 0 && !a.tiene("no-hay-dolor")) {
     const pena = penaMachacado(v);
@@ -114,7 +119,7 @@ export function vestirRastreador(app, html) {
       b.type = "button";
       b.className = `inline-control combatant-control icon fa-solid ${icono}${activo ? " active" : ""}`;
       b.dataset.tooltip = texto; b.setAttribute("aria-label", texto);
-      b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); accion(); });
+      b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); unaVez(`turno-${c.id}`, accion); });
       controles.prepend(b);
     };
     const marca = async k => { await c.setFlag(ID, k, !c.getFlag(ID, k)); if (k === "emboscador") await combate.rollInitiative([c.id]); };
@@ -125,7 +130,7 @@ export function vestirRastreador(app, html) {
     }
     if (game.user.isGM && combate.round <= 1) {
       boton("fa-user-ninja", c.getFlag(ID, "emboscador") ? "Emboscador: actúa con Reflejos 10d el primer asalto" : "Marcar como emboscador", !!c.getFlag(ID, "emboscador"), () => marca("emboscador"));
-      boton("fa-eye-slash", c.getFlag(ID, "emboscado") ? "Emboscado: chequeo Chungo de Alerta para actuar" : "Marcar como emboscado", !!c.getFlag(ID, "emboscado"), () => marca("emboscado"));
+      boton("fa-face-surprise", c.getFlag(ID, "emboscado") ? "Emboscado: chequeo Chungo de Alerta para actuar" : "Marcar como emboscado", !!c.getFlag(ID, "emboscado"), () => marca("emboscado"));
     }
   }
 }

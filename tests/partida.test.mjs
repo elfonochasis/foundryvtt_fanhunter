@@ -59,7 +59,7 @@ test("machacado, inconsciente y muerto siguen a las pupas; Chorra-pulp deja en c
   await pj.herir(30); assert.ok(pj.statuses.has("machacado"));
   sim.dados.push(1, 1, 1); await B.empezarTurno(pj, null, null); await P("despues", {}, tarjeta("chequeo")); assert.ok(pj.statuses.has("inconsciente"));
   await pj.herir(31); assert.ok(pj.statuses.has("muerto"));
-  await pj.update({ "system.pupas.value": 30 }); assert.equal(pj.statuses.size, 0);
+  await pj.update({ "system.pupas.value": 30 }); await pj.ajuste; assert.equal(pj.statuses.size, 0);
   await game.settings.set("fanhunter", "modoMuerte", "chorra"); await pj.herir(61); assert.ok(pj.statuses.has("coma")); await game.settings.set("fanhunter", "modoMuerte", "epico");
 });
 test("canguelo: el estado depende de por cuánto se falla y Nervios de acero lo evita", async () => {
@@ -118,4 +118,25 @@ test("crear a Dr. Locualo con la ventana de creación da la ficha del manual", a
   sim.dados.push(3, 2, 4, 1); await B.Creacion.DEFAULT_OPTIONS.actions.terminar.call(c);
   const s = a.system, l = new B.FHActor(leerPack("narizones")[0]).system;
   assert.deepEqual(s.atributos, l.atributos); assert.deepEqual(s.habilidades, l.habilidades); assert.equal(s.potra.value, 10); assert.equal(s.panoja, 10000); assert.equal(a.poder("telepatia").system.dados, 4); assert.equal(a.poder("regeneracion").system.dados, 1);
+});
+test("dos clics seguidos en Comprar o en ¡Listo! hacen la acción una sola vez, y lo arrojadizo se apila", async () => {
+  await pj.update({ "system.panoja": 5000 }); const t = new B.Tienda({ actor: pj }), { comprar } = B.Tienda.DEFAULT_OPTIONS.actions, uuid = game.packs.get("fanhunter.equipo").index.contents.find(d => d.name === "Shuriken").uuid;
+  const el = { dataset: {}, closest: () => ({ dataset: { uuid }, querySelector: () => null }) };
+  await Promise.all([comprar.call(t, {}, el), comprar.call(t, {}, el)]); const [s] = pj.de("arma"), n = s.system.cantidad;
+  assert.equal(pj.de("arma").length, 1); assert.equal(pj.system.panoja, 5000 - s.system.precio);
+  await comprar.call(t, {}, el); assert.equal(pj.de("arma").length, 1); assert.equal(s.system.cantidad, n * 2);
+});
+test("al deshacer la emboscada, el turno sigue la nueva lista y no se salta a nadie", async () => {
+  const c = (id, actor, flags = {}) => ({ id, name: actor.name, actor, getFlag: (_a, k) => flags[k] }), ninja = c("n", malo, { emboscador: true }), pepa = c("p", pj);
+  const l = [ninja, pepa]; l.get = id => l.find(x => x.id === id); let opciones;
+  const combate = { id: "c", round: 2, combatants: l, combatant: ninja, updateEmbeddedDocuments: async (_t, _d, o) => { opciones = o; combate.combatant = pepa; } };
+  await malo.poner("enllamas");
+  await B.alCambiarTurno(combate, { round: 1, combatantId: "p" }, { round: 2, turn: 0, combatantId: "n" });
+  assert.equal(opciones.combatTurn, 0); assert.equal(malo.system.pupas.value, 30); // Su turno no ha empezado: no arde todavía.
+});
+test("un muerto no sigue ardiendo", async () => { await malo.poner("enllamas"); await malo.poner("muerto"); await B.empezarTurno(malo, null, null); assert.equal(malo.system.pupas.value, 30); });
+test("concentrado: −1d y sin potra en lo demás, pero no en su propio superpoder", async () => {
+  const [tk] = await pj.createEmbeddedDocuments("Item", [rasgo("superpoderes", "Telekinesis")]); await tk.update({ "system.dados": 4, "system.activo": true });
+  marcar(malo); sim.dados.push(5, 5, 5, 5); await B.atacar(pj, tk, { rapido: true }); assert.equal(datos().reserva, 4); assert.equal(datos().sinPotra, false);
+  sim.dados.push(5, 5); await B.atacar(pj, null, { rapido: true }); assert.equal(datos().reserva, 2); assert.equal(datos().sinPotra, true); assert.equal(pj.potraPara(), 0); assert.ok(pj.potraPara(tk.id) > 0);
 });

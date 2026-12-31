@@ -4,7 +4,7 @@ import { PEEQUIS, caida, cargaMaxima, mitad } from "./reglas.mjs";
 import { njs, miNarizon } from "./documentos.mjs";
 import { canguelo, chequeo, rutaEspecialidad } from "./chequeo.mjs";
 import { danoSuelto } from "./ataque.mjs";
-import { avisar, boton, confirmar, crearTarjeta, dialogo, esc, mostrarDados, nota, pedir, pintar, tirarDados } from "./tarjetas.mjs";
+import { avisar, boton, confirmar, crearTarjeta, dialogo, esc, mostrarDados, nota, pedir, pintar, tirarDados, unaVezCada } from "./tarjetas.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const ajuste = k => game.settings.get(ID, k);
@@ -205,7 +205,7 @@ const megadicks = n => new Intl.NumberFormat("es", { useGrouping: "always" }).fo
 export class Tienda extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "fanhunter-tienda", classes: [ID, "fh-hoja", "fh-tienda"], position: { width: 640, height: 720 }, window: { title: "Panoja y equipo", icon: "fa-solid fa-cart-shopping", resizable: true },
-    actions: { comprar: Tienda.#comprar, fortuna: Tienda.#fortuna, rareza: Tienda.#rareza, async ver(_e, el) { (await fromUuid(el.closest("[data-uuid]").dataset.uuid))?.sheet.render({ force: true }); } }
+    actions: unaVezCada({ comprar: Tienda.#comprar, fortuna: Tienda.#fortuna, rareza: Tienda.#rareza, async ver(_e, el) { (await fromUuid(el.closest("[data-uuid]").dataset.uuid))?.sheet.render({ force: true }); } })
   };
   static PARTS = { hoja: { template: `${RUTA}/templates/tienda.hbs`, scrollable: [""] } };
   constructor(o) { super(o); this.actor = o.actor; }
@@ -216,9 +216,14 @@ export class Tienda extends HandlebarsApplicationMixin(ApplicationV2) {
       g("Cuerpo a cuerpo", i => i.type === "arma" && i.system.clase === "cuerpo" && i.system.tipo !== "desarmado"), g("Armas de disparo", i => i.type === "arma" && i.system.clase === "disparo"), g("Munición", i => i.type === "municion"), g("Arrojadizas", i => i.type === "arma" && i.system.clase === "arrojadiza"),
       g("Armaduras", i => i.type === "armadura"), g("Vehículos", i => i.system.categoria === "vehiculo"), g("Equipo vario", i => i.type === "equipo" && i.system.categoria !== "vehiculo")] };
   }
+  // Apuntada en el narizón, se repinta sola cuando cambian su panoja o sus cosas.
+  async _onFirstRender(c, o) { await super._onFirstRender(c, o); this.actor.apps[this.id] = this; }
+  _onClose(o) { super._onClose(o); delete this.actor.apps[this.id]; }
   _onRender() {
-    const q = this.element.querySelector("[name=buscar]");
-    q.addEventListener("input", () => { const t = q.value.trim().toLowerCase(); for (const f of this.element.querySelectorAll("[data-uuid]")) f.hidden = !!t && !f.dataset.nombre.toLowerCase().includes(t); for (const g of this.element.querySelectorAll(".fh-grupo")) g.hidden = !g.querySelector("[data-uuid]:not([hidden])"); });
+    const q = this.element.querySelector("[name=buscar]"), filtra = () => { const t = q.value.trim().toLowerCase(); for (const f of this.element.querySelectorAll("[data-uuid]")) f.hidden = !!t && !f.dataset.nombre.toLowerCase().includes(t); for (const g of this.element.querySelectorAll(".fh-grupo")) g.hidden = !g.querySelector("[data-uuid]:not([hidden])"); };
+    q.value = this.busca ?? "";
+    q.addEventListener("input", () => { this.busca = q.value; filtra(); });
+    filtra();
   }
   async #articulo(el) {
     const f = el.closest("[data-uuid]"), doc = await fromUuid(f.dataset.uuid), o = doc.toObject(), tipo = f.querySelector("select")?.value ?? "normal";
@@ -232,11 +237,10 @@ export class Tienda extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #comprar(_e, el) {
     const { o, precio, tipo } = await this.#articulo(el), a = this.actor;
     if (a.system.panoja < precio) return avisar(`Te faltan ${megadicks(precio - a.system.panoja)} MD.`);
-    const ya = a.items.find(i => i.name === o.name && i.type === o.type && ["municion"].includes(o.type) && i.system.tipo === tipo);
+    const k = o.type === "municion" ? "unidades" : "cantidad", ya = a.items.find(i => i.name === o.name && i.type === o.type && (o.type === "municion" ? i.system.tipo === tipo : o.system.clase === "arrojadiza"));
     await a.update({ "system.panoja": a.system.panoja - precio });
-    if (ya) await ya.update({ "system.unidades": ya.system.unidades + o.system.unidades }); else await a.createEmbeddedDocuments("Item", [o]);
+    if (ya) await ya.update({ [`system.${k}`]: ya.system[k] + o.system[k] }); else await a.createEmbeddedDocuments("Item", [o]);
     ui.notifications.info(`${o.name}: comprado por ${megadicks(precio)} MD.`);
-    return this.render();
   }
   static async #fortuna(_e, el) {
     const { o } = await this.#articulo(el);
@@ -266,14 +270,14 @@ export const alcanceTexto = a => a.map(n => n || "–").join("/");
 export class Panel extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "fanhunter-panel", classes: [ID, "fh-hoja", "fh-panel"], position: { width: 600, height: 700 }, window: { title: "Panel del Animador", icon: "fa-solid fa-clapperboard", resizable: true },
-    actions: {
+    actions: unaVezCada({
       nuevaSesion, finAventura, nuevoDia, finEscena, darPeequis, darPotra, pedirChequeo, peligro,
       canguelo: async () => { for (const a of actores()) await canguelo(a, { rapido: true }); },
       ficha: (_e, el) => fromUuidSync(el.dataset.uuid)?.sheet.render({ force: true }),
       reglas: async () => (await fromUuid(game.packs.get(`${ID}.reglas`)?.index.contents[0]?.uuid ?? ""))?.sheet.render({ force: true }),
       tabla: async (_e, el) => { const p = game.packs.get(`${ID}.tablas`), t = await p?.getDocument(el.dataset.id); return t?.draw(); },
       arte: async () => (await import("./arte.mjs")).importarArte()
-    }
+    })
   };
   static PARTS = { hoja: { template: `${RUTA}/templates/panel.hbs`, scrollable: [""] } };
   async _prepareContext() {

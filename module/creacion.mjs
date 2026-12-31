@@ -1,7 +1,7 @@
 /** Creación de narizones (15-34): una sola ventana con los seis pasos y las cuentas siempre a la vista. */
 import { ATRIBUTOS, HABILIDADES, ID, RUTA, habilidadesDe } from "./config.mjs";
 import { revisarCreacion } from "./reglas.mjs";
-import { avisar, confirmar, nota, tirarDados } from "./tarjetas.mjs";
+import { avisar, confirmar, nota, tirarDados, unaVezCada } from "./tarjetas.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const cargar = async p => (await game.packs.get(`${ID}.${p}`)?.getDocuments() ?? []).sort((a, b) => a.name.localeCompare(b.name, "es"));
@@ -9,13 +9,13 @@ const cargar = async p => (await game.packs.get(`${ID}.${p}`)?.getDocuments() ??
 export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: [ID, "fh-hoja", "fh-creacion"], tag: "form", position: { width: 860, height: 820 }, window: { title: "Creación de narizones", icon: "fa-solid fa-user-plus", resizable: true },
-    actions: {
+    actions: unaVezCada({
       paso(_e, el) { const { que, clave, d } = el.dataset, o = que === "esp" ? this.e.especialidades[clave] : this.e[que], k = que === "esp" ? "dados" : clave, [min, max] = que === "atributos" ? [1, 5] : [0, 9]; o[k] = Math.max(min, Math.min(max, (o[k] ?? 0) + Number(d))); this.render(); },
       arquetipo(_e, el) { this.e.arquetipo = el.dataset.uuid; this.render(); },
       nuevaEsp(_e, el) { this.e.especialidades.push({ hab: el.dataset.hab, nombre: "", dados: 1 }); this.render(); },
       quitar(_e, el) { this.e[el.dataset.que].splice(Number(el.dataset.i), 1); this.render(); },
       terminar() { return this.#terminar(); }
-    }
+    })
   };
   static PARTS = { hoja: { template: `${RUTA}/templates/creacion.hbs`, scrollable: [""] } };
 

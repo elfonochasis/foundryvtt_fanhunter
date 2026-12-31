@@ -1,5 +1,5 @@
 <div class="fh-pagina">
-<header class="fh-objeto-c"><img src="{{item.img}}" alt="" {{#if editable}}data-action="editImage" data-edit="img"{{/if}}><div><span class="fh-tipo">{{tipo}}{{#if system.pag}}, pág. {{system.pag}}{{/if}}</span><input class="fh-nombre" type="text" name="name" value="{{source.name}}" aria-label="Nombre" {{disabled (not editable)}}></div></header>
+<header class="fh-objeto-c"><img src="{{item.img}}" alt="" {{#if editable}}data-action="editImage" data-edit="img"{{/if}}><div><span class="fh-tipo">{{tipo}}{{#if system.pag}}, pág. {{system.pag}}{{/if}}</span><input class="fh-nombre" style="--letras: {{source.name.length}}" type="text" name="name" value="{{source.name}}" aria-label="Nombre" {{disabled (not editable)}}></div></header>
 <section class="fh-panel-s"><div class="fh-campos">
 {{#if (or rasgo es.superpoder es.arquetipo es.equipo)}}<label class="fh-campo ancho"><span>{{#if system.pide}}{{system.pide}}{{else}}Detalle{{/if}}</span><input type="text" name="system.detalle" value="{{source.system.detalle}}" {{disabled (not editable)}}></label>{{/if}}
 {{#if es.superpoder}}

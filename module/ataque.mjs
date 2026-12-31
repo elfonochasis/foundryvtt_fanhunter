@@ -56,7 +56,7 @@ export async function atacar(actor, item, { rapido = false } = {}) {
   if (tk && tk.valor > r.dados) Object.assign(r, { dados: tk.valor, nombre: tk.name });
   const mods = modificadores(actor, r, { uso: cuerpo ? "cuerpo" : "disparo" });
   const pon = (id, nombre, dados, x = {}) => mods.push({ id, nombre, dados, fijo: true, marcado: true, ...x });
-  if (tk) for (const id of ["marciales", "furia"]) { const i = mods.findIndex(m => m.id === id && m.dados > 0); if (i >= 0) mods.splice(i, 1); }
+  if (tk) for (const id of ["marciales", "furia", "concentrado"]) { const i = mods.findIndex(m => m.id === id && (m.dados > 0 || id === "concentrado")); if (i >= 0) mods.splice(i, 1); }
   if (arma.esp.trasto && !fornido(actor)) pon("trasto", `${arma.nombre} es un trasto`, -1);
   if (actor.poderActivo("invisibilidad")) pon("invisible", "Eres invisible", 2, { fijo: false });
   const o = blancos[0]?.actor;
@@ -184,7 +184,7 @@ async function unAtaque(actor, arma, { r, mods, blanco, titulo, el, dano, bandas
     uuid: actor.uuid, nombre: actor.name, img: actor.img, arma, titulo, prueba: r.nombre, suplente: r.suplente ?? "", reserva: dados, total: t.total, dados: t.dados, iniciales: t.dados.length, potra: 0, auto: !!el.auto, elite: actor.elite,
     dificultad, banda: cuerpo ? "" : banda, mods: mods.map(({ nombre, dados }) => ({ nombre, dados })), bono: dano, dano: null, area, desvio: null,
     origen: yo ? { x: yo.center.x, y: yo.center.y } : null, centro: blanco?.token?.center ? { x: blanco.token.center.x, y: blanco.token.center.y } : null, distancia: blanco?.distancia ?? null,
-    objetivos: blanco ? [objetivo(blanco.uuid, blanco.actor, true)] : [], sinPotra: dados <= 0
+    objetivos: blanco ? [objetivo(blanco.uuid, blanco.actor, true)] : [], sinPotra: dados <= 0 || !!actor.concentrado && actor.concentrado.id !== arma.telekinesis
   }, { actor, rolls: t.roll ? [t.roll] : [] });
 }
 const objetivo = (uuid, actor, directo = false) => ({ uuid, nombre: actor.name, img: actor.img, directo, defensa: null, aplicado: null, cobertura: 0 });
@@ -287,7 +287,7 @@ Object.assign(BOTONES, {
   },
   defender: { puede: (d, _m, { uuid }) => { const o = d.objetivos.find(o => o.uuid === uuid); return !d.area && !d.peligro && golpe(d).exito && !!o && !o.defensa && !o.aplicado && !!actorDe(uuid)?.esPersonaje && esMio(uuid); }, hacer: (m, d, { uuid }, ev) => defender(m, d, uuid, ev) },
   potraDefensa: {
-    puede: (d, _m, { uuid }) => { const o = d.objetivos.find(o => o.uuid === uuid); return !!o?.defensa && !evitado(d, o) && !o.aplicado && esMio(uuid) && (actorDe(uuid)?.potraDisponible ?? 0) > 0; },
+    puede: (d, _m, { uuid }) => { const o = d.objetivos.find(o => o.uuid === uuid); return !!o?.defensa && !evitado(d, o) && !o.aplicado && esMio(uuid) && (actorDe(uuid)?.potraPara() ?? 0) > 0; },
     async hacer(m, d, { uuid }) {
       const o = d.objetivos.find(o => o.uuid === uuid);
       if (!(await actorDe(uuid).gastarPotra())) return avisar("No te queda potra.");
