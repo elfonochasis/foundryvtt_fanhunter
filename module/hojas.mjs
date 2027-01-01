@@ -8,6 +8,7 @@ import { aguante, abrirTienda, alcanceTexto, curarse, danoTexto, gastarPeequis, 
 import { avisar, boton, confirmar, dialogo, esc, nota, tirarDados, unaVezCada } from "./tarjetas.mjs";
 import { t as tr, registraDatos } from "./i18n.mjs";
 
+import { delFormulario, enFila } from "./guardado.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const enriquecer = (t, doc) => foundry.applications.ux.TextEditor.implementation.enrichHTML(t ?? "", { relativeTo: doc, secrets: doc.isOwner });
@@ -15,6 +16,8 @@ const miles = n => new Intl.NumberFormat("es", { useGrouping: "always" }).format
 
 /** Lo común: modo de edición, objetos incrustados y campos de listas. */
 const Comun = Base => class extends HandlebarsApplicationMixin(Base) {
+  /** Lo que el esquema rechazaría se ajusta o se queda como estaba: un solo valor malo no puede dejar la hoja sin guardar. */
+  _processFormData(ev, form, fd) { return delFormulario(this, super._processFormData(ev, form, fd)); }
   static DEFAULT_OPTIONS = {
     classes: [ID, "fh-hoja"], window: { resizable: true }, form: { submitOnChange: true, closeOnSubmit: false },
     actions: unaVezCada({
@@ -58,8 +61,8 @@ class HojaPersonaje extends Comun(ActorSheetV2) {
       calmarse() { this.document.poner("cables", false); },
       marcha(ev) { return chequeo(this.document, "habilidad:atletismo", { rapido: ev.shiftKey, dificultad: 15, fija: true, motivo: tr("fanhunter.UI.ForzarLaMarchaConAbsurdaEl"), despues: { tipo: "marcha" } }); },
       nuevoItem(_e, el) { const t = el.dataset.tipo; return this.document.createEmbeddedDocuments("Item", [{ name: TIPOS_NUEVOS[t], type: t }], { renderSheet: true }); },
-      nuevaEsp(_e, el) { this.document.update({ "system.especialidades": [...this.document.system.toObject().especialidades, { id: foundry.utils.randomID(), hab: el.dataset.hab, nombre: "", dados: 1 }] }); },
-      quitarEsp(_e, el) { this.document.update({ "system.especialidades": this.document.system.toObject().especialidades.filter(e => e.id !== el.dataset.id) }); },
+      nuevaEsp(_e, el) { const hab = el.dataset.hab; return enFila(this.document, () => this.document.update({ "system.especialidades": [...this.document.system.toObject().especialidades, { id: foundry.utils.randomID(), hab, nombre: "", dados: 1 }] })); },
+      quitarEsp(_e, el) { const id = el.dataset.id; return enFila(this.document, () => this.document.update({ "system.especialidades": this.document.system.toObject().especialidades.filter(e => e.id !== id) })); },
       cantidad(_e, el) { const i = itemDe(this, el), k = i.type === "municion" ? "unidades" : "cantidad"; i.update({ [`system.${k}`]: Math.max(0, i.system[k] + Number(el.dataset.d)) }); },
       usarEquipo(_e, el) { return usarEquipo(this.document, itemDe(this, el)); },
       cloaquero() { return cloaquero(this.document); },
@@ -96,7 +99,7 @@ class HojaPersonaje extends Comun(ActorSheetV2) {
       this.element.dataset.fh = "1";
       this.element.addEventListener("change", ev => {
         const { esp, k, pupas, item, campo } = ev.target.dataset, v = ev.target.value;
-        if (esp) { ev.stopPropagation(); this.document.update({ "system.especialidades": this.document.system.toObject().especialidades.map(e => (e.id === esp ? { ...e, [k]: k === "dados" ? Math.max(0, Number(v) || 0) : v } : e)) }); }
+        if (esp) { ev.stopPropagation(); enFila(this.document, () => this.document.update({ "system.especialidades": this.document.system.toObject().especialidades.map(e => (e.id === esp ? { ...e, [k]: k === "dados" ? Math.max(0, Number(v) || 0) : v } : e)) })); }
         else if (pupas !== undefined) { ev.stopPropagation(); const n = /^[+-]/.test(v.trim()) ? this.document.system.pupas.value + Number(v) : Number(v); if (Number.isFinite(n)) this.document.update({ "system.pupas.value": Math.min(this.document.system.pupas.max, Math.trunc(n)) }); }
         else if (item) { ev.stopPropagation(); this.document.items.get(item)?.update({ [campo]: Number(v) || 0 }); }
       }, true);
