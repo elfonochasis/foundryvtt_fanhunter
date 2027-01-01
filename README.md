@@ -24,6 +24,8 @@ https://github.com/elfonochasis/foundryvtt_fanhunter/releases/latest/download/sy
 
 Cada commit en `main` publica una versión nueva y Foundry avisa de la actualización.
 
+La [wiki](https://github.com/elfonochasis/foundryvtt_fanhunter/wiki) explica cómo se usa el sistema en Foundry: la hoja, las tiradas, las herramientas del director y los ajustes.
+
 ## Las ilustraciones del manual
 
 El sistema no reparte dibujos de Cels Piñol. Si tienes el PDF, en **Configurar ajustes → Fanhunter → Ilustraciones del manual** (o en el panel del Animador) eliges el archivo y el sistema recorta el logotipo, Barnacity, los ocho arquetipos y 28 retratos con su token. Tarda unos segundos, se hace en tu ordenador y sirve para todos tus mundos.
@@ -88,6 +90,10 @@ Qué pasa sin la habilidad necesaria (perriflauter, sensata o joperra), los tres
 - **Accidentes con horquilla de dados:** los escribe el Animador.
 - **Personajillos:** se respetan sus valores impresos aunque no cuadren, como las 40 pupas de Belit. El arquetipo «Autor» de Nando Dixkontrol no existe y queda como texto. Al campo de fuerza de Merrin le falta el valor y usa sus Neuronas. Las garras del macute degenerado no tienen daño propio y usan Músculos.
 - **Potra temporal de Tácticas:** un punto por narizón y asalto, y se pierde al acabar el combate.
+
+## Traducir
+
+Todo el texto del sistema está en `lang/es.json`. Para traducirlo, copia ese archivo como `lang/xx.json` (con el código del idioma), traduce los textos sin tocar las claves ni lo que va entre llaves, como `{nombre}`, y añádelo a `languages` en `system.json`. Los pasos y detalles están en la [wiki](https://github.com/elfonochasis/foundryvtt_fanhunter/wiki/Traducir). Las traducciones son bienvenidas como *pull request*.
 
 ## Soporte y otros sistemas
 

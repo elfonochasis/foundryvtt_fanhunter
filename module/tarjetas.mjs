@@ -1,5 +1,6 @@
 /** Tarjetas de chat y peticiones al Animador. Lo que un jugador no puede escribir se lo pide al cliente del DJ activo. */
 import { ID, RUTA } from "./config.mjs";
+import { t as tr } from "./i18n.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 export const pintar = (t, d) => foundry.applications.handlebars.renderTemplate(`${RUTA}/templates/${t}.hbs`, d);
@@ -38,7 +39,7 @@ export async function repintar(m, cambios) {
   const datos = { ...datosDe(m), ...cambios };
   return m.update({ content: await contenido(m.flags[ID].tipo, datos), [`flags.${ID}.datos`]: datos });
 }
-export const nota = (titulo, texto, { actor = null, ...extra } = {}) => crearTarjeta("nota", { titulo, texto, img: actor?.img ?? "", ...extra }, { actor, alias: actor ? undefined : "Fanhunter", whisper: extra.whisper ?? [] });
+export const nota = (titulo, texto, { actor = null, ...extra } = {}) => crearTarjeta("nota", { titulo, texto, img: actor?.img ?? "", ...extra }, { actor, alias: actor ? undefined : tr("fanhunter.UI.Fanhunter"), whisper: extra.whisper ?? [] });
 
 /** Tira xd6. Con `explota`, la regla del 6 (72): cada 6 añade otro dado. */
 export async function tirarDados(n, explota = true) {
@@ -58,17 +59,17 @@ const enCola = fn => { const p = cola.then(fn); cola = p.catch(() => {}); return
 
 const mio = (uuid, usuario) => {
   const a = actorDe(uuid);
-  if (!a) throw new Error("Ese narizón ya no está.");
-  if (usuario && !usuario.isGM && !a.testUserPermission(usuario, "OWNER")) throw new Error("Ese narizón no es tuyo.");
+  if (!a) throw new Error(tr("fanhunter.UI.EseNarizonYaNoEsta"));
+  if (usuario && !usuario.isGM && !a.testUserPermission(usuario, "OWNER")) throw new Error(tr("fanhunter.UI.EseNarizonNoEsTuyo"));
   return a;
 };
-const tarjeta = (id, tipo) => { const m = game.messages.get(id); if (m?.flags[ID]?.tipo !== tipo) throw new Error("Esa tarjeta ya no existe."); return m; };
+const tarjeta = (id, tipo) => { const m = game.messages.get(id); if (m?.flags[ID]?.tipo !== tipo) throw new Error(tr("fanhunter.UI.EsaTarjetaYaNoExiste")); return m; };
 
 /** Lo que puede pedir cualquiera. `usuario` es quien lo pide; en v13 llega vacío. Otros módulos del sistema añaden las suyas. */
 export const PETICIONES = {
   curar({ uuid, cantidad, auxilios }) {
     const a = actorDe(uuid);
-    if (!a || !Number.isInteger(cantidad) || cantidad < 0 || cantidad > 120) throw new Error("Cura no válida.");
+    if (!a || !Number.isInteger(cantidad) || cantidad < 0 || cantidad > 120) throw new Error(tr("fanhunter.UI.CuraNoValida"));
     return a.curar(cantidad).then(() => auxilios && a.update({ "system.auxilios": true }));
   },
   /** Un narizón entra (o actualiza su tirada) en una competición. */
@@ -83,7 +84,7 @@ export const PETICIONES = {
   defensa: ({ id, uuid, defensa }, usuario) => enCola(async () => {
     mio(uuid, usuario);
     const m = tarjeta(id, "ataque"), d = datosDe(m), o = d.objetivos.find(o => o.uuid === uuid);
-    if (!o || o.aplicado) throw new Error("Ya no te puedes defender de eso.");
+    if (!o || o.aplicado) throw new Error(tr("fanhunter.UI.YaNoTePuedesDefenderDe"));
     o.defensa = { total: Number(defensa.total) || 0, dados: defensa.dados.map(Number).slice(0, 80), potra: Number(defensa.potra) || 0 };
     await repintar(m, { objetivos: d.objetivos });
   })
@@ -91,7 +92,7 @@ export const PETICIONES = {
 
 export async function atender({ accion, datos }, { user } = {}) {
   try {
-    if (!Object.hasOwn(PETICIONES, accion)) throw new Error("Petición desconocida.");
+    if (!Object.hasOwn(PETICIONES, accion)) throw new Error(tr("fanhunter.UI.PeticionDesconocida"));
     // shortcut: v13 no dice quién pregunta y allí se confía en la mesa; en v14 llega el usuario y se comprueba.
     const r = await PETICIONES[accion](datos ?? {}, user?.id ? user : null);
     return { ok: true, valor: typeof r === "number" ? r : null };
@@ -100,11 +101,11 @@ export async function atender({ accion, datos }, { user } = {}) {
 /** Devuelve true (o el número que conteste) si se ha hecho; si no, avisa. */
 export async function pedir(accion, datos = {}) {
   const dj = game.users.activeGM;
-  if (!dj) { avisar("Hace falta que el Animador esté conectado."); return false; }
+  if (!dj) { avisar(tr("fanhunter.UI.HaceFaltaQueElAnimadorEste")); return false; }
   let r;
   try { r = game.user === dj ? await atender({ accion, datos }, { user: game.user }) : await dj.query(`${ID}.pedir`, { accion, datos }, { timeout: 15000 }); }
-  catch (e) { r = { ok: false, error: `El Animador no responde (${e.message}).` }; }
-  if (!r?.ok) avisar(r?.error ?? "No se ha podido hacer.");
+  catch (e) { r = { ok: false, error: tr("fanhunter.UI.ElAnimadorNoRespondeMessage", { message: e.message }) }; }
+  if (!r?.ok) avisar(r?.error ?? tr("fanhunter.UI.NoSeHaPodidoHacer"));
   return r?.ok ? r.valor ?? true : false;
 }
 /** Se cambia directamente si la tarjeta es tuya y, si no, se le pide al Animador. */

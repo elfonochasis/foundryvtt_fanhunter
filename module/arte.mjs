@@ -4,6 +4,7 @@
  */
 import { ID, RUTA } from "./config.mjs";
 import { avisar, boton, dialogo } from "./tarjetas.mjs";
+import { t } from "./i18n.mjs";
 
 const CARPETA = "fanhunter-manual", PAGINAS = 248;
 /** Aquí no hay imágenes, solo dónde están: página del PDF, recorte entero, cara para el token y trozos de texto que tapar (con el color de al lado), en fracciones de página [x, y, ancho, alto]. */
@@ -113,21 +114,21 @@ export async function buscarArte() {
 }
 
 export async function importarArte() {
-  const archivo = await dialogo("Ilustraciones del manual", `<p>Elige tu PDF de Fanhunter, el juego de rol epicodecadente (3.ª edición, ${PAGINAS} páginas). El logotipo, los retratos y los fondos se recortan en este ordenador y se guardan en tu carpeta de datos, para todos tus mundos.</p>
-    <label class="fh-campo"><span>Archivo PDF</span><input type="file" name="pdf" accept="application/pdf"></label>`, [boton("ok", "Importar", "fa-scissors", (_e, b) => b.form.elements.pdf.files[0] ?? null, { default: true })], { icon: "fa-solid fa-image" });
+  const archivo = await dialogo(t("fanhunter.UI.IlustracionesDelManual"), `<p>${t("fanhunter.UI.EligeTuPdfDeFanhunterEl", { PAGINAS })}</p>
+    <label class="fh-campo"><span>${t("fanhunter.UI.ArchivoPdf")}</span><input type="file" name="pdf" accept="application/pdf"></label>`, [boton("ok", "Importar", "fa-scissors", (_e, b) => b.form.elements.pdf.files[0] ?? null, { default: true })], { icon: "fa-solid fa-image" });
   if (!(archivo instanceof File)) return;
   await Archivos().createDirectory("data", CARPETA).catch(() => { /* ya existe */ });
-  const aviso = ui.notifications.info("Abriendo el manual", { progress: true });
+  const aviso = ui.notifications.info(t("fanhunter.UI.AbriendoElManual"), { progress: true });
   try {
     const n = await extraer(archivo, async (nombre, ficheros, pct) => {
-      for (const f of ficheros) if (!(await Archivos().upload("data", CARPETA, f, {}, { notify: false }))?.path) throw new Error(`No se pudo guardar ${f.name}. Comprueba que tu usuario puede subir archivos.`);
+      for (const f of ficheros) if (!(await Archivos().upload("data", CARPETA, f, {}, { notify: false }))?.path) throw new Error(t("fanhunter.UI.NoSePudoGuardarNameComprueba", { name: f.name }));
       aviso.update({ pct, message: nombre });
     });
-    if (n === null) return avisar(`${archivo.name} no parece el manual: se esperaban ${PAGINAS} páginas.`);
+    if (n === null) return avisar(t("fanhunter.UI.NameNoPareceElManualSe", { name: archivo.name, PAGINAS }));
     await game.settings.set(ID, "arte", { listo: true });
     aplicarArte();
     for (const a of game.actors) { const c = cambiosDe(a); if (c) await a.update(c); }
-    ui.notifications.info(`${n} ilustraciones listas. Los demás clientes las verán al recargar.`);
+    ui.notifications.info(t("fanhunter.UI.NIlustracionesListasLosDemasClientes", { n }));
   } catch (e) { console.error("Fanhunter |", e); ui.notifications.error(e.message); }
   finally { ui.notifications.remove?.(aviso); }
 }

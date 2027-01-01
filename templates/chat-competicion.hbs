@@ -1,7 +1,7 @@
 <article class="fh-tarjeta">
-<header><div><h3>Competición</h3>{{#if motivo}}<p>{{motivo}}</p>{{/if}}</div></header>
-<ol class="fh-duelo">{{#each participantes}}<li class="{{#if gana}}gana{{/if}}"><img src="{{img}}" alt=""><div><b>{{nombre}}</b><span>{{prueba}}{{#if potra}}, {{potra}} de potra{{/if}}</span>{{> "systems/fanhunter/templates/parte-dados.hbs"}}</div><strong>{{total}}</strong>{{#if (or gana pifia)}}<em>{{#if critico}}¡Crítico!{{else if gana}}¡Gana!{{else}}¡Pifia!{{/if}}</em>{{/if}}<div class="fh-botones"><button type="button" data-fh="potraCompeticion" data-i="{{@index}}"><i class="fa-solid fa-clover"></i> Potra</button></div></li>{{/each}}</ol>
-{{#if empate}}<p class="fh-hecho">Empate arriba: no gana nadie.</p>{{/if}}
-{{#if (and abierta contraNombre)}}<p class="fh-pie">Se opone {{contraNombre}}.</p>{{/if}}
-<div class="fh-botones"><button type="button" data-fh="oponerse">{{#if abierta}}Oponerse{{else}}Sumarse{{/if}}</button></div>
+<header><div><h3>{{localize "fanhunter.UI.Competicion"}}</h3>{{#if motivo}}<p>{{motivo}}</p>{{/if}}</div></header>
+<ol class="fh-duelo">{{#each participantes}}<li class="{{#if gana}}gana{{/if}}"><img src="{{img}}" alt=""><div><b>{{nombre}}</b><span>{{prueba}}{{#if potra}}{{localize "fanhunter.UI.PotraDePotra" potra=potra}}{{/if}}</span>{{> "systems/fanhunter/templates/parte-dados.hbs"}}</div><strong>{{total}}</strong>{{#if (or gana pifia)}}<em>{{#if critico}}{{localize "fanhunter.UI.Critico"}}{{else if gana}}{{localize "fanhunter.UI.Gana"}}{{else}}{{localize "fanhunter.UI.Pifia"}}{{/if}}</em>{{/if}}<div class="fh-botones"><button type="button" data-fh="potraCompeticion" data-i="{{@index}}"><i class="fa-solid fa-clover"></i> {{localize "fanhunter.UI.Potra"}}</button></div></li>{{/each}}</ol>
+{{#if empate}}<p class="fh-hecho">{{localize "fanhunter.UI.EmpateArribaNoGanaNadie"}}</p>{{/if}}
+{{#if (and abierta contraNombre)}}<p class="fh-pie">{{localize "fanhunter.UI.SeOponeContranombre" contraNombre=contraNombre}}</p>{{/if}}
+<div class="fh-botones"><button type="button" data-fh="oponerse">{{#if abierta}}{{localize "fanhunter.UI.Oponerse"}}{{else}}{{localize "fanhunter.UI.Sumarse"}}{{/if}}</button></div>
 </article>

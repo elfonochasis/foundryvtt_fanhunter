@@ -2,13 +2,14 @@
 import { ATRIBUTOS, HABILIDADES, ID, RUTA, habilidadesDe } from "./config.mjs";
 import { revisarCreacion } from "./reglas.mjs";
 import { avisar, confirmar, nota, tirarDados, unaVezCada } from "./tarjetas.mjs";
+import { t as tr } from "./i18n.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const cargar = async p => (await game.packs.get(`${ID}.${p}`)?.getDocuments() ?? []).sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: [ID, "fh-hoja", "fh-creacion"], tag: "form", position: { width: 860, height: 820 }, window: { title: "Creación de narizones", icon: "fa-solid fa-user-plus", resizable: true },
+    classes: [ID, "fh-hoja", "fh-creacion"], tag: "form", position: { width: 860, height: 820 }, window: { title: "fanhunter.UI.CreacionDeNarizones", icon: "fa-solid fa-user-plus", resizable: true },
     actions: unaVezCada({
       paso(_e, el) { const { que, clave, d } = el.dataset, o = que === "esp" ? this.e.especialidades[clave] : this.e[que], k = que === "esp" ? "dados" : clave, [min, max] = que === "atributos" ? [1, 5] : [0, 9]; o[k] = Math.max(min, Math.min(max, (o[k] ?? 0) + Number(d))); this.render(); },
       arquetipo(_e, el) { this.e.arquetipo = el.dataset.uuid; this.render(); },
@@ -64,7 +65,7 @@ export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
       else if (que) this.e[que][i][que === "especialidades" ? "nombre" : "detalle"] = v;
       else if (anade && v) {
         const d = await this.#docs(), doc = d[anade].find(x => x.uuid === v);
-        if (!doc.system.multiple && this.e[anade].some(x => x.uuid === v)) return avisar(`${doc.name} solo se puede coger una vez.`), this.render();
+        if (!doc.system.multiple && this.e[anade].some(x => x.uuid === v)) return avisar(tr("fanhunter.UI.NameSoloSePuedeCogerUna", { name: doc.name })), this.render();
         this.e[anade].push({ uuid: v, detalle: "" });
       } else return;
       this.render();
@@ -72,7 +73,7 @@ export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
   }
   async #terminar() {
     const d = await this.#docs(), { a, r, poderes, conas, taras, rp, rc } = this.#cuentas(d);
-    if (r.faltas.length && !(game.user.isGM && await confirmar("Aún faltan cosas", `${r.faltas.join(" ")} ¿Terminar de todas formas?`))) return avisar(r.faltas[0]);
+    if (r.faltas.length && !(game.user.isGM && await confirmar(tr("fanhunter.UI.AunFaltanCosas"), tr("fanhunter.UI.PTerminarDeTodasFormas", { p: r.faltas.join(" ") })))) return avisar(r.faltas[0]);
     if (!a) return;
     const dado = (doc, detalle = "") => { const o = doc.toObject(); delete o._id; o.system.detalle = detalle; return o; };
     const conValor = p => { const o = dado(p.doc, p.detalle); o.system.dados = r.atributos[o.system.atributo]; return o; }; // El valor de salida es el del atributo (46).
@@ -94,8 +95,8 @@ export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
 export async function pasta(actor) {
   const por = actor.tiene("pastoso") ? 10 : 1;
   let n = 10000, rolls = "";
-  if (!game.settings.get(ID, "pastaFija")) { const t = await tirarDados(actor.system.atributos.carisma); if (t.roll && game.dice3d) await game.dice3d.showForRoll(t.roll, game.user, true); n = t.total * 1000; rolls = `Chequeo de Carisma: ${t.dados.join(" + ")} = ${t.total}. `; }
+  if (!game.settings.get(ID, "pastaFija")) { const t = await tirarDados(actor.system.atributos.carisma); if (t.roll && game.dice3d) await game.dice3d.showForRoll(t.roll, game.user, true); n = t.total * 1000; rolls = tr("fanhunter.UI.ChequeoDeCarismaPTotal", { p: t.dados.join(" + "), total: t.total }); }
   await actor.update({ "system.panoja": n * por });
-  return nota("Ya está listo", `${rolls}${actor.name} empieza con ${new Intl.NumberFormat("es", { useGrouping: "always" }).format(n * por)} MegaDicks. Pupas ${actor.system.pupas.max}, parada ${actor.system.parada} y potra ${actor.system.potra.max}.`, { actor });
+  return nota(tr("fanhunter.UI.YaEstaListo"), tr("fanhunter.UI.RollsNameEmpiezaConPorMegadicks", { rolls, name: actor.name, por: new Intl.NumberFormat("es", { useGrouping: "always" }).format(n * por), max: actor.system.pupas.max, parada: actor.system.parada, max2: actor.system.potra.max }), { actor });
 }
 export const crear = actor => new Creacion({ actor, id: `fanhunter-creacion-${actor.id}` }).render({ force: true });

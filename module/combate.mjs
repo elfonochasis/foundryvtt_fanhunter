@@ -3,6 +3,7 @@ import { ID } from "./config.mjs";
 import { penaMachacado } from "./reglas.mjs";
 import { chequeo, nombreEstado } from "./chequeo.mjs";
 import { nota, tirarDados, unaVez } from "./tarjetas.mjs";
+import { t as tr } from "./i18n.mjs";
 
 /** En los empates actúa antes un NJ que un NNJ (84). */
 const orden = a => (a?.esPersonaje ? a.atributo("reflejos") + (a.type === "narizon" ? 0.5 : 0) : 0);
@@ -24,7 +25,7 @@ export class FHCombat extends Combat {
     await c.update({ initiative: (actual?.initiative ?? 0) + 0.001, [`flags.${ID}`]: { aguanta: false, restaurar: true } });
     const i = this.turns.findIndex(t => t.id === c.id);
     if (i >= 0) await this.update({ turn: i });
-    return nota("¡Ahora!", `${c.name} deja de aguantar la iniciativa y actúa.`, { actor: c.actor });
+    return nota(tr("fanhunter.UI.Ahora"), tr("fanhunter.UI.NameDejaDeAguantarLaIniciativa", { name: c.name }), { actor: c.actor });
   }
 }
 
@@ -33,7 +34,7 @@ const esDJ = () => game.user === game.users.activeGM;
 /** Se dispara en todos los clientes al cambiar de turno; las reglas solo las aplica el DJ activo. */
 export async function alCambiarTurno(combate, previo, ahora) {
   const c = combate.combatants.get(ahora?.combatantId), a = c?.actor;
-  if (a?.isOwner && !game.user.isGM && game.settings.get(ID, "avisoTurno")) ui.notifications.info(`¡Te toca, ${c.name}!`);
+  if (a?.isOwner && !game.user.isGM && game.settings.get(ID, "avisoTurno")) ui.notifications.info(tr("fanhunter.UI.TeTocaName", { name: c.name }));
   if (!esDJ()) return;
   const antes = combate.combatants.get(previo?.combatantId);
   if (antes?.actor && antes.id !== c?.id) await antes.actor.poner("sacrificada", false);
@@ -57,41 +58,41 @@ export async function empezarTurno(a, c, combate) {
   if (s.potra.temporal && a.getFlag(ID, "potraAsalto") !== `${combate?.id}-${combate?.round}`) await a.update({ "system.potra.temporal": 0 });
   if (a.statuses.has("berserker") && c) {
     const inicio = a.getFlag(ID, "furiaDesde") === `${combate?.id}-${combate?.round}`;
-    if (!s.haAtacado && !inicio) { await a.poner("berserker", false); await a.update({ "system.furiaGastada": true }); lineas.push("Se le pasa la Furia berserker por no atacar cuerpo a cuerpo."); }
+    if (!s.haAtacado && !inicio) { await a.poner("berserker", false); await a.update({ "system.furiaGastada": true }); lineas.push(tr("fanhunter.UI.SeLePasaLaFuriaBerserker")); }
   }
   if (s.haAtacado) await a.update({ "system.haAtacado": false });
-  if (a.statuses.has("enllamas")) { await a.herir(5, { motivo: "fuego" }); lineas.push("Arde: 5 de daño directo. Puede gastar su acción en apagarse con Cabriolas (Chunga)."); }
+  if (a.statuses.has("enllamas")) { await a.herir(5, { motivo: "fuego" }); lineas.push(tr("fanhunter.UI.Arde5DeDanoDirectoPuede")); }
   if (a.statuses.has("sangrando")) {
     const t = await tirarDados(1, false);
     await a.herir(t.total, { motivo: "hemorragia" });
-    lineas.push(`Se desangra: pierde ${t.total}.${t.total === 1 ? " La hemorragia se detiene." : ""}`);
+    lineas.push(tr("fanhunter.UI.SeDesangraPierdeTotalP", { total: t.total, p: t.total === 1 ? tr("fanhunter.UI.LaHemorragiaSeDetiene") : "" }));
     if (t.total === 1) await a.poner("sangrando", false);
   }
-  if (a.statuses.has("sacrificada")) lineas.push("Sacrificó su acción para defenderse: este asalto solo puede moverse y hacer acciones gratuitas.");
+  if (a.statuses.has("sacrificada")) lineas.push(tr("fanhunter.UI.SacrificoSuAccionParaDefenderseEste"));
   const loco = a.chaladura;
   if (loco === "acarajotado" || loco === "escagarrinado") {
     const queda = Math.max(0, s.asaltos - 1);
-    lineas.push(`Está ${nombreEstado(loco)}: pierde este asalto${queda ? ` y le quedan ${queda} más` : ""}.`);
+    lineas.push(tr("fanhunter.UI.EstaLocoPierdeEsteAsaltoP", { loco: nombreEstado(loco), p: queda ? tr("fanhunter.UI.YLeQuedanQuedaMas", { queda }) : "" }));
     await a.update({ "system.asaltos": queda });
     if (!queda) await a.poner(loco, false);
-  } else if (loco === "histerico") lineas.push("Está histérico: solo piensa en alejarse de lo que le ha asustado.");
+  } else if (loco === "histerico") lineas.push(tr("fanhunter.UI.EstaHistericoSoloPiensaEnAlejarse"));
   const v = s.pupas.value;
   if (a.statuses.has("coma") || a.statuses.has("inconsciente")) { if (lineas.length) await nota(a.name, "", { actor: a, lista: lineas }); return; }
-  if (c?.getFlag(ID, "emboscado") && combate?.round === 1) await chequeo(a, "habilidad:alerta", { rapido: true, dificultad: 15, fija: true, motivo: "Reaccionar a la emboscada", despues: { tipo: "emboscada" } });
+  if (c?.getFlag(ID, "emboscado") && combate?.round === 1) await chequeo(a, "habilidad:alerta", { rapido: true, dificultad: 15, fija: true, motivo: tr("fanhunter.UI.ReaccionarALaEmboscada"), despues: { tipo: "emboscada" } });
   if (v <= 0 && !a.tiene("no-hay-dolor")) {
     const pena = penaMachacado(v);
-    await chequeo(a, "atributo:musculos", { rapido: true, dificultad: 10, fija: true, motivo: "Mantenerse consciente estando Machacado", mods: pena ? [{ id: "machacado", nombre: `${v} pupas`.replace("-", "−"), dados: -pena, fijo: true, marcado: true }] : [], despues: { tipo: "machacado" } });
+    await chequeo(a, "atributo:musculos", { rapido: true, dificultad: 10, fija: true, motivo: tr("fanhunter.UI.MantenerseConscienteEstandoMachacado"), mods: pena ? [{ id: "machacado", nombre: `${v} pupas`.replace("-", "−"), dados: -pena, fijo: true, marcado: true }] : [], despues: { tipo: "machacado" } });
   }
   if (lineas.length) await nota(a.name, "", { actor: a, lista: lineas });
 }
 
 /** Furia berserker (60): voluntaria, una vez por combate. */
 export async function enfurecer(a) {
-  if (a.statuses.has("berserker")) { await a.poner("berserker", false); await a.update({ "system.furiaGastada": true }); return nota(a.name, "Se le pasa la Furia berserker.", { actor: a }); }
-  if (a.system.furiaGastada && game.combat?.started) return ui.notifications.warn("Ya se le ha pasado la furia en este combate.");
+  if (a.statuses.has("berserker")) { await a.poner("berserker", false); await a.update({ "system.furiaGastada": true }); return nota(a.name, tr("fanhunter.UI.SeLePasaLaFuriaBerserker2"), { actor: a }); }
+  if (a.system.furiaGastada && game.combat?.started) return ui.notifications.warn(tr("fanhunter.UI.YaSeLeHaPasadoLa"));
   await a.setFlag(ID, "furiaDesde", `${game.combat?.id}-${game.combat?.round}`);
   await a.poner("berserker");
-  return nota("¡Furia berserker!", `${a.name}: +2d para impactar cuerpo a cuerpo y al daño, −1d a todo lo demás.`, { actor: a });
+  return nota(tr("fanhunter.UI.FuriaBerserker2"), tr("fanhunter.UI.Name2dParaImpactarCuerpoA", { name: a.name }), { actor: a });
 }
 export async function alAcabarCombate(combate) {
   if (!esDJ()) return;
@@ -124,13 +125,13 @@ export function vestirRastreador(app, html) {
     };
     const marca = async k => { await c.setFlag(ID, k, !c.getFlag(ID, k)); if (k === "emboscador") await combate.rollInitiative([c.id]); };
     if (c.isOwner && combate.started) {
-      if (combate.combatant?.id === c.id) boton("fa-hourglass-half", "Aguantar la iniciativa", false, async () => { await c.setFlag(ID, "aguanta", true); await nota("Aguanto la iniciativa", `${c.name} espera su momento.`, { actor: c.actor }); await combate.nextTurn(); });
-      else if (c.getFlag(ID, "aguanta") && game.user.isGM) boton("fa-bolt", "Actuar ahora", true, () => combate.actuarAhora(c));
-      else if (c.getFlag(ID, "aguanta")) boton("fa-bolt", "Aguantando: avisa al Animador para actuar", true, () => nota("¡Ahora!", `${c.name} quiere actuar ya, antes que quien tiene el turno.`, { actor: c.actor }));
+      if (combate.combatant?.id === c.id) boton("fa-hourglass-half", tr("fanhunter.UI.AguantarLaIniciativa"), false, async () => { await c.setFlag(ID, "aguanta", true); await nota(tr("fanhunter.UI.AguantoLaIniciativa"), tr("fanhunter.UI.NameEsperaSuMomento", { name: c.name }), { actor: c.actor }); await combate.nextTurn(); });
+      else if (c.getFlag(ID, "aguanta") && game.user.isGM) boton("fa-bolt", tr("fanhunter.UI.ActuarAhora"), true, () => combate.actuarAhora(c));
+      else if (c.getFlag(ID, "aguanta")) boton("fa-bolt", tr("fanhunter.UI.AguantandoAvisaAlAnimadorParaActuar"), true, () => nota(tr("fanhunter.UI.Ahora"), tr("fanhunter.UI.NameQuiereActuarYaAntesQue", { name: c.name }), { actor: c.actor }));
     }
     if (game.user.isGM && combate.round <= 1) {
-      boton("fa-user-ninja", c.getFlag(ID, "emboscador") ? "Emboscador: actúa con Reflejos 10d el primer asalto" : "Marcar como emboscador", !!c.getFlag(ID, "emboscador"), () => marca("emboscador"));
-      boton("fa-face-surprise", c.getFlag(ID, "emboscado") ? "Emboscado: chequeo Chungo de Alerta para actuar" : "Marcar como emboscado", !!c.getFlag(ID, "emboscado"), () => marca("emboscado"));
+      boton("fa-user-ninja", c.getFlag(ID, "emboscador") ? tr("fanhunter.UI.EmboscadorActuaConReflejos10dEl") : tr("fanhunter.UI.MarcarComoEmboscador"), !!c.getFlag(ID, "emboscador"), () => marca("emboscador"));
+      boton("fa-face-surprise", c.getFlag(ID, "emboscado") ? tr("fanhunter.UI.EmboscadoChequeoChungoDeAlertaPara") : tr("fanhunter.UI.MarcarComoEmboscado"), !!c.getFlag(ID, "emboscado"), () => marca("emboscado"));
     }
   }
 }

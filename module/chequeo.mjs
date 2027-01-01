@@ -3,6 +3,7 @@ import { DIFICULTADES, ESTADOS, HABILIDADES, ID, icono, nombreDificultad } from 
 import { chaladura, clasificar, esFisica, estorbaArmadura, mitad, resultado } from "./reglas.mjs";
 import { njs } from "./documentos.mjs";
 import { BOTONES, PETICIONES, VISTAS, actorDe, avisar, boton, crearTarjeta, datosDe, dialogo, esMio, mostrarDados, nota, participar, pedir, pintar, repintar, tirarDados } from "./tarjetas.mjs";
+import { t as tr } from "./i18n.mjs";
 
 const ajuste = k => game.settings.get(ID, k);
 const signo = n => (n > 0 ? `+${n}d` : `${n}d`.replace("-", "−"));
@@ -16,35 +17,35 @@ const signo = n => (n > 0 ? `+${n}d` : `${n}d`.replace("-", "−"));
 export function modificadores(actor, r, { uso = "", tipo = "" } = {}) {
   const l = [], s = actor.system, pon = (id, nombre, dados, x = {}) => l.push({ id, nombre, dados, fijo: true, marcado: true, ...x });
   const armadura = actor.armadura;
-  if (armadura && esFisica(r.clase, r.clave) && estorbaArmadura(armadura.system.engorro, actor.atributo("reflejos"), s.habilidades.cabriolas)) pon("armadura", `Te estorba: ${armadura.name}`, -1);
-  if (s.carga === "cargado") pon("carga", "Vas cargado", -1);
-  if (s.carga === "doblao") pon("carga", "Vas doblao", -2);
+  if (armadura && esFisica(r.clase, r.clave) && estorbaArmadura(armadura.system.engorro, actor.atributo("reflejos"), s.habilidades.cabriolas)) pon("armadura", tr("fanhunter.UI.TeEstorbaName", { name: armadura.name }), -1);
+  if (s.carga === "cargado") pon("carga", tr("fanhunter.UI.VasCargado"), -1);
+  if (s.carga === "doblao") pon("carga", tr("fanhunter.UI.VasDoblao"), -2);
   const c = actor.concentrado;
-  if (c && !(r.clase === "poder" && r.clave === c.id)) pon("concentrado", `Concentrado en ${c.name}`, -1);
-  if (ajuste("heridasTochas") && s.pupas.value * 2 < s.pupas.max && !actor.tiene("no-hay-dolor")) pon("tochas", "Heridas tochas", -1);
+  if (c && !(r.clase === "poder" && r.clave === c.id)) pon("concentrado", tr("fanhunter.UI.ConcentradoEnName", { name: c.name }), -1);
+  if (ajuste("heridasTochas") && s.pupas.value * 2 < s.pupas.max && !actor.tiene("no-hay-dolor")) pon("tochas", tr("fanhunter.UI.HeridasTochas"), -1);
   if (s.fanpirismo) pon("fanpirismo", "Fanpirismo", -s.fanpirismo);
-  if (actor.statuses.has("cables")) pon("cables", "Has perdido los papeles", -1);
+  if (actor.statuses.has("cables")) pon("cables", tr("fanhunter.UI.HasPerdidoLosPapeles"), -1);
   const furia = actor.statuses.has("berserker");
-  if (furia) pon("furia", "Furia berserker", uso === "cuerpo" ? 2 : -1);
-  if (actor.tiene("artes-marciales") && (uso === "cuerpo" || uso === "defensa")) pon("marciales", "Artes marciales", 1);
-  if (uso === "defensa" && actor.items.some(i => i.type === "arma" && i.system.equipada && i.system.especiales.trasto) && !fornido(actor)) pon("trasto", "Llevas un trasto", -1);
+  if (furia) pon("furia", tr("fanhunter.UI.FuriaBerserker"), uso === "cuerpo" ? 2 : -1);
+  if (actor.tiene("artes-marciales") && (uso === "cuerpo" || uso === "defensa")) pon("marciales", tr("fanhunter.UI.ArtesMarciales"), 1);
+  if (uso === "defensa" && actor.items.some(i => i.type === "arma" && i.system.equipada && i.system.especiales.trasto) && !fornido(actor)) pon("trasto", tr("fanhunter.UI.LlevasUnTrasto"), -1);
   for (const e of actor.de("efecto")) if (e.system.ambito === "todo") pon(`efecto-${e.id}`, e.name, e.system.dados);
   // Lo que depende de la escena: lo marca el jugador.
   const quiza = (id, nombre, dados, x) => pon(id, nombre, dados, { fijo: false, marcado: false, ...x });
   for (const t of actor.de("tara")) {
     if (t.system.clave === "atrofia") quiza(`tara-${t.id}`, t.titulo, -2);
     if (t.system.clave === "estigma" && r.clase !== "poder") quiza(`tara-${t.id}`, t.titulo, -1);
-    if (t.system.clave === "despistado") quiza(`tara-${t.id}`, `${t.name}: estás en otra cosa`, -1);
+    if (t.system.clave === "despistado") quiza(`tara-${t.id}`, tr("fanhunter.UI.NameEstasEnOtraCosa", { name: t.name }), -1);
   }
-  for (const o of actor.de("cona")) if (o.system.clave === "odio-loco" && (uso === "cuerpo" || uso === "disparo")) { quiza(`odio-${o.id}`, `${o.titulo}`, 1); quiza(`odio2-${o.id}`, `${o.titulo}, un solo individuo`, 2); }
+  for (const o of actor.de("cona")) if (o.system.clave === "odio-loco" && (uso === "cuerpo" || uso === "disparo")) { quiza(`odio-${o.id}`, `${o.titulo}`, 1); quiza(`odio2-${o.id}`, tr("fanhunter.UI.TituloUnSoloIndividuo", { titulo: o.titulo }), 2); }
   if (!uso) for (const k of actor.de("equipo")) {
     if (k.system.categoria === "kit") quiza("kit", k.titulo, 1, { unico: "kit" });
     if (k.system.clave === "camaleonico" && r.clave === "sigilo") quiza("camaleonico", k.name, 2);
   }
   const res = actor.de("superpoder").filter(p => p.system.clave === "resistencia");
-  if (!uso) for (const p of res) if (p.id !== r.clave) quiza(`res-${p.id}`, `${p.titulo}: resistes un efecto`, p.valor);
+  if (!uso) for (const p of res) if (p.id !== r.clave) quiza(`res-${p.id}`, tr("fanhunter.UI.TituloResistesUnEfecto", { titulo: p.titulo }), p.valor);
   const a = actor.arquetipo;
-  if (a?.system.clave === "megafan" && r.clase === "habilidad" && !a.system.regla.usado) quiza("fanboyismo", `Fanboyismo${a.system.detalle ? ` (${a.system.detalle})` : ""}`, actor.atributo("agallas"), { pista: "Una vez por sesión" });
+  if (a?.system.clave === "megafan" && r.clase === "habilidad" && !a.system.regla.usado) quiza("fanboyismo", `Fanboyismo${a.system.detalle ? ` (${a.system.detalle})` : ""}`, actor.atributo("agallas"), { pista: tr("fanhunter.UI.UnaVezPorSesion") });
   if (tipo === "canguelo") return l.filter(m => m.id !== "kit");
   return l;
 }
@@ -56,7 +57,7 @@ export function sinHabilidad(actor, r) {
   const modo = ajuste("sinHabilidad"), at = actor.atributo(r.atributo);
   if (modo === "joperra") return r;
   const pena = modo === "sensata" ? 2 : 0;
-  return { ...r, dados: Math.max(0, at - pena), suplente: `${r.nombre} sin tenerla: atributo${pena ? " −2d" : ""}` };
+  return { ...r, dados: Math.max(0, at - pena), suplente: tr("fanhunter.UI.NombreSinTenerlaAtributoP", { nombre: r.nombre, p: pena ? " −2d" : "" }) };
 }
 
 /* ---------- Abrir y tirar ---------- */
@@ -72,7 +73,7 @@ const todas = actor => {
  */
 export async function preparar(actor, prueba, op = {}) {
   let r = actor.reserva(prueba);
-  if (!r) return avisar("Esa habilidad ya no está en la ficha.");
+  if (!r) return avisar(tr("fanhunter.UI.EsaHabilidadYaNoEstaEn"));
   const sin = r.dados <= 0 && r.clase === "habilidad";
   const mods = [...modificadores(actor, r, op), ...(op.mods ?? [])];
   let el = { mods: mods.filter(m => m.marcado).map(m => m.id), extra: 0, dificultad: op.dificultad ?? ajuste("ultimaDificultad"), motivo: op.motivo ?? "", auto: false, ayudan: [], similar: "", competir: !!op.competir, oculto: false };
@@ -92,13 +93,13 @@ export async function preparar(actor, prueba, op = {}) {
     if (!el) return null;
     if (!op.fija && !op.despues) game.settings.set(ID, "ultimaDificultad", el.dificultad);
     const p = parecidas.find(x => x.prueba === el.similar);
-    if (p) r = { ...p, dados: Math.max(0, p.dados - 1), suplente: `En lugar de ${r.nombre}, −1d` };
+    if (p) r = { ...p, dados: Math.max(0, p.dados - 1), suplente: tr("fanhunter.UI.EnLugarDeNombre1d", { nombre: r.nombre }) };
     else r = base;
-    for (const a of ayudantes) if (el.ayudan.includes(a.id)) mods.push({ id: `pena-${a.id}`, nombre: `En peña con ${a.nombre}`, dados: a.dados });
+    for (const a of ayudantes) if (el.ayudan.includes(a.id)) mods.push({ id: `pena-${a.id}`, nombre: tr("fanhunter.UI.EnPenaConNombre", { nombre: a.nombre }), dados: a.dados });
     el.mods.push(...el.ayudan.map(id => `pena-${id}`));
   } else r = sinHabilidad(actor, r);
   const puestos = mods.filter(m => el.mods.includes(m.id));
-  if (el.extra) puestos.push({ id: "extra", nombre: el.extra > 0 ? "Bonificación" : "Penalización", dados: el.extra });
+  if (el.extra) puestos.push({ id: "extra", nombre: el.extra > 0 ? tr("fanhunter.UI.Bonificacion") : tr("fanhunter.UI.Penalizacion"), dados: el.extra });
   if (puestos.some(m => m.id === "fanboyismo")) await actor.arquetipo.update({ "system.regla.usado": true });
   return { r, mods: puestos, dados: Math.max(0, r.dados + puestos.reduce((s, m) => s + m.dados, 0)), dificultad: el.dificultad, motivo: el.motivo, auto: el.auto, competir: el.competir, oculto: el.oculto };
 }
@@ -120,7 +121,7 @@ function cuentas(form, mods, base, parecidas, ayudantes) {
     const el = leerForm(form), p = parecidas.find(x => x.prueba === el.similar);
     if (ev?.target?.dataset.unico && ev.target.checked) for (const x of form.querySelectorAll(`[data-unico="${ev.target.dataset.unico}"]`)) if (x !== ev.target) x.checked = false;
     const n = Math.max(0, (p ? p.dados - 1 : base) + el.extra + mods.filter(m => leerForm(form).mods.includes(m.id)).reduce((s, m) => s + m.dados, 0) + ayudantes.filter(a => el.ayudan.includes(a.id)).reduce((s, a) => s + a.dados, 0));
-    cifra.textContent = n ? `${n}d` : "0d: fallo automático";
+    cifra.textContent = n ? `${n}d` : tr("fanhunter.UI.N0dFalloAutomatico");
     if (otra) otra.hidden = form.elements.dificultad?.value !== "otra";
   };
   form.addEventListener("change", ver);
@@ -136,7 +137,7 @@ export async function lanzar(prep, { explota = true } = {}) {
 
 /** Un chequeo completo. Devuelve el mensaje. */
 export async function chequeo(actor, prueba, op = {}) {
-  if (!actor?.isOwner) return avisar("Ese narizón no es tuyo.");
+  if (!actor?.isOwner) return avisar(tr("fanhunter.UI.EseNarizonNoEsTuyo"));
   if (prueba === "canguelo") return canguelo(actor, op);
   const prep = await preparar(actor, prueba, op);
   if (!prep) return;
@@ -159,15 +160,15 @@ const conResultado = d => {
 };
 VISTAS.chequeo = d => {
   const r = conResultado(d), t = d.despues && !d.hecho ? DESPUES[d.despues.tipo]?.anuncio?.(d, r) : "";
-  return { ...d, ...r, nivel: nombreDificultad(d.dificultad), grito: r.critico ? "¡Crítico!" : r.pifia ? "¡Pifia!" : d.avanza ? "Por los pelos" : r.exito ? "¡Conseguido!" : "Fallo", faltan: Math.max(0, d.dificultad - d.total), anuncio: t, mods: d.mods.map(m => ({ ...m, signo: signo(m.dados) })) };
+  return { ...d, ...r, nivel: nombreDificultad(d.dificultad), grito: r.critico ? tr("fanhunter.UI.Critico") : r.pifia ? tr("fanhunter.UI.Pifia") : d.avanza ? tr("fanhunter.UI.PorLosPelos") : r.exito ? tr("fanhunter.UI.Conseguido") : "Fallo", faltan: Math.max(0, d.dificultad - d.total), anuncio: t, mods: d.mods.map(m => ({ ...m, signo: signo(m.dados) })) };
 };
 
 /* ---------- Canguelo ---------- */
 
 export async function canguelo(actor, op = {}) {
   const fobia = !!op.fobia;
-  if (actor.tiene("nervios-de-acero") && !fobia) return nota("Nervios de acero", `${actor.name} ni se inmuta: supera el chequeo de canguelo sin tirar.`, { actor });
-  return chequeo(actor, "atributo:agallas", { titulo: "Chequeo de canguelo", dificultad: 10, motivo: "Canguelo", ...op, tipo: "canguelo", despues: { tipo: "canguelo" } });
+  if (actor.tiene("nervios-de-acero") && !fobia) return nota(tr("fanhunter.UI.NerviosDeAcero"), tr("fanhunter.UI.NameNiSeInmutaSuperaEl", { name: actor.name }), { actor });
+  return chequeo(actor, "atributo:agallas", { titulo: tr("fanhunter.UI.ChequeoDeCanguelo"), dificultad: 10, motivo: tr("fanhunter.UI.Canguelo"), ...op, tipo: "canguelo", despues: { tipo: "canguelo" } });
 }
 export const nombreEstado = k => ESTADOS[k].name.toLowerCase();
 export async function enloquecer(actor, grado) {
@@ -183,12 +184,12 @@ export async function enloquecer(actor, grado) {
   await actor.update({ "system.asaltos": asaltos });
   const conc = actor.concentrado;
   if (conc) await perderConcentracion(actor);
-  return { acarajotado: "Acarajotado: pierde su siguiente acción y no puede defenderse.", escagarrinado: `Escagarrinado: ${asaltos} asalto${asaltos === 1 ? "" : "s"} sin hacer nada.`, histerico: "Histérico: hará lo que sea por alejarse.", catatonico: `Catatónico durante ${d.total} día${d.total === 1 ? "" : "s"}. Después gana una tara que cuadre, sin coña a cambio.` }[grado];
+  return { acarajotado: tr("fanhunter.UI.AcarajotadoPierdeSuSiguienteAccionY"), escagarrinado: tr("fanhunter.UI.EscagarrinadoAsaltosAsaltoPSinHacer", { asaltos, p: asaltos === 1 ? "" : "s" }), histerico: tr("fanhunter.UI.HistericoHaraLoQueSeaPor"), catatonico: tr("fanhunter.UI.CatatonicoDuranteTotalDiaPDespues", { total: d.total, p: d.total === 1 ? "" : "s" }) }[grado];
 }
 /** Un golpe de 5 o más, o un susto, obliga a un chequeo Chungo del superpoder (46). */
 export const perderConcentracion = actor => {
   const p = actor.concentrado;
-  return p && chequeo(actor, `poder:${p.id}`, { rapido: true, dificultad: 15, fija: true, motivo: `Mantener ${p.name}`, despues: { tipo: "concentracion", poder: p.id } });
+  return p && chequeo(actor, `poder:${p.id}`, { rapido: true, dificultad: 15, fija: true, motivo: tr("fanhunter.UI.MantenerName", { name: p.name }), despues: { tipo: "concentracion", poder: p.id } });
 };
 
 /* ---------- Lo que pasa después ---------- */
@@ -196,58 +197,58 @@ export const perderConcentracion = actor => {
 const pupas = n => `${n} ${n === 1 ? "pupa" : "pupas"}`;
 /** tipo → { anuncio(d, r): qué va a pasar, hacer(d, r, actor): lo hace y devuelve el texto } */
 export const DESPUES = {
-  canguelo: { anuncio: (d, r) => (r.exito ? "" : `Se quedaría ${nombreEstado(chaladura(d.dificultad - d.total))}`), hacer: (d, r, a) => (r.exito ? "Se queda más ancho que un ocho." : enloquecer(a, chaladura(d.dificultad - d.total))) },
-  machacado: { anuncio: (_d, r) => (r.exito ? "" : "Caería inconsciente"), hacer: async (_d, r, a) => { if (r.exito) return "Aguanta consciente y puede actuar este asalto."; await a.poner("machacado", false); await a.poner("inconsciente"); await soltarPoderes(a); return "Cae inconsciente."; } },
-  concentracion: { anuncio: (_d, r) => (r.exito ? "" : "Se desactivaría el superpoder"), hacer: async (d, r, a) => { if (r.exito) return "Mantiene la concentración."; await a.items.get(d.despues.poder)?.update({ "system.activo": false }); return "Pierde la concentración y el superpoder se desactiva."; } },
+  canguelo: { anuncio: (d, r) => (r.exito ? "" : tr("fanhunter.UI.SeQuedariaP", { p: nombreEstado(chaladura(d.dificultad - d.total)) })), hacer: (d, r, a) => (r.exito ? tr("fanhunter.UI.SeQuedaMasAnchoQueUn") : enloquecer(a, chaladura(d.dificultad - d.total))) },
+  machacado: { anuncio: (_d, r) => (r.exito ? "" : tr("fanhunter.UI.CaeriaInconsciente")), hacer: async (_d, r, a) => { if (r.exito) return tr("fanhunter.UI.AguantaConscienteYPuedeActuarEste"); await a.poner("machacado", false); await a.poner("inconsciente"); await soltarPoderes(a); return tr("fanhunter.UI.CaeInconsciente"); } },
+  concentracion: { anuncio: (_d, r) => (r.exito ? "" : tr("fanhunter.UI.SeDesactivariaElSuperpoder")), hacer: async (d, r, a) => { if (r.exito) return tr("fanhunter.UI.MantieneLaConcentracion"); await a.items.get(d.despues.poder)?.update({ "system.activo": false }); return tr("fanhunter.UI.PierdeLaConcentracionYElSuperpoder"); } },
   auxilios: {
     hacer: async (d, r) => {
       const o = actorDe(d.despues.objetivo);
-      if (!r.exito) { await pedir("curar", { uuid: d.despues.objetivo, cantidad: 0, auxilios: true }); return `No funciona, y ${o.name} no puede recibir más primeros auxilios hoy.`; }
+      if (!r.exito) { await pedir("curar", { uuid: d.despues.objetivo, cantidad: 0, auxilios: true }); return tr("fanhunter.UI.NoFuncionaYNameNoPuede", { name: o.name }); }
       const t = await tirarDados(r.critico ? 4 : 2, false), n = o.system.pupas.value <= 0 ? mitad(t.total) : t.total;
       await mostrarDados(t.roll);
       await pedir("curar", { uuid: d.despues.objetivo, cantidad: n, auxilios: true });
-      return `${o.name} recupera ${pupas(n)} (${t.dados.join(" + ")}${n !== t.total ? ", a la mitad" : ""}).`;
+      return `${o.name} recupera ${pupas(n)} (${t.dados.join(" + ")}${n !== t.total ? tr("fanhunter.UI.ALaMitad") : ""}).`;
     }
   },
-  apagarse: { hacer: async (_d, r, a) => { if (!r.exito) return "Sigue ardiendo."; await a.poner("enllamas", false); return "Se apaga."; } },
-  emboscada: { hacer: async (_d, r) => (r.exito ? "Reacciona a tiempo y puede actuar." : "Le pillan en babia: pierde su acción y solo puede defenderse.") },
-  cables: { hacer: async (_d, r, a) => { if (r.exito) return "Mantiene la compostura."; await a.poner("cables"); return "Pierde los papeles: −1d a todo hasta que se calme."; } },
+  apagarse: { hacer: async (_d, r, a) => { if (!r.exito) return tr("fanhunter.UI.SigueArdiendo"); await a.poner("enllamas", false); return tr("fanhunter.UI.SeApaga"); } },
+  emboscada: { hacer: async (_d, r) => (r.exito ? tr("fanhunter.UI.ReaccionaATiempoYPuedeActuar") : tr("fanhunter.UI.LePillanEnBabiaPierdeSu")) },
+  cables: { hacer: async (_d, r, a) => { if (r.exito) return tr("fanhunter.UI.MantieneLaCompostura"); await a.poner("cables"); return tr("fanhunter.UI.PierdeLosPapeles1dATodo"); } },
   fanpiro: {
     hacer: async (_d, r, a) => {
-      if (r.exito) return "Aguanta el mono otra semana.";
+      if (r.exito) return tr("fanhunter.UI.AguantaElMonoOtraSemana");
       const n = a.system.fanpirismo + 1;
       await a.update({ "system.fanpirismo": n });
-      if (n < a.system.atributos.agallas) return `Fanpirismo: −${n}d a todo.`;
+      if (n < a.system.atributos.agallas) return tr("fanhunter.UI.FanpirismoNDATodo", { n });
       await a.update({ "system.fanpirismo": 0 });
-      return `El fanpirismo alcanza sus Agallas. ${await enloquecer(a, "catatonico")} Al salir pierde para siempre 1d de un atributo.`;
+      return tr("fanhunter.UI.ElFanpirismoAlcanzaSusAgallasP", { p: await enloquecer(a, "catatonico") });
     }
   },
   pastoso: {
     hacer: async (d, r, a) => {
       const c = a.items.find(i => i.system.clave === "pastoso");
-      if (!r.exito) { await c?.update({ "system.usado": true }); return "El contable dice que ni hablar. No puede volver a intentarlo hasta la próxima aventura."; }
+      if (!r.exito) { await c?.update({ "system.usado": true }); return tr("fanhunter.UI.ElContableDiceQueNiHablar"); }
       if (d.despues.item) await a.createEmbeddedDocuments("Item", [d.despues.item]);
-      return "Lo paga la fortuna familiar.";
+      return tr("fanhunter.UI.LoPagaLaFortunaFamiliar");
     }
   },
   peequis: {
-    anuncio: (_d, r) => (r.exito ? "" : "Los peequis se perderían"),
+    anuncio: (_d, r) => (r.exito ? "" : tr("fanhunter.UI.LosPeequisSePerderian")),
     hacer: async (d, r, a) => {
       const { coste, ruta, valor, texto } = d.despues;
-      if (a.system.peequis.value < coste) return "Ya no tiene peequis para eso.";
+      if (a.system.peequis.value < coste) return tr("fanhunter.UI.YaNoTienePeequisParaEso");
       await a.update({ "system.peequis.value": a.system.peequis.value - coste, ...(r.exito ? rutaEspecialidad(a, ruta, valor) : {}) });
-      return r.exito ? `${texto}. Gasta ${coste} peequis.` : `No lo consigue y pierde los ${coste} peequis.`;
+      return r.exito ? tr("fanhunter.UI.TextoGastaCostePeequis", { texto, coste }) : tr("fanhunter.UI.NoLoConsigueYPierdeLos", { coste });
     }
   },
-  tacticas: { hacer: async (d, r, a) => { if (!r.exito) return "Nadie entiende las órdenes."; await crearTarjeta("tacticas", { uuid: a.uuid, nombre: a.name, puntos: a.system.habilidades.tacticas, dados: [] }, { actor: a }); return "Reparte potra temporal entre los suyos."; } },
+  tacticas: { hacer: async (d, r, a) => { if (!r.exito) return tr("fanhunter.UI.NadieEntiendeLasOrdenes"); await crearTarjeta("tacticas", { uuid: a.uuid, nombre: a.name, puntos: a.system.habilidades.tacticas, dados: [] }, { actor: a }); return tr("fanhunter.UI.RepartePotraTemporalEntreLosSuyos"); } },
   campo: {
-    anuncio: (_d, r) => (r.exito ? "" : "El campo petaría"),
+    anuncio: (_d, r) => (r.exito ? "" : tr("fanhunter.UI.ElCampoPetaria")),
     hacer: async (d, r, a) => {
       const p = a.items.get(d.despues.poder);
-      if (r.exito) return "El campo aguanta.";
+      if (r.exito) return tr("fanhunter.UI.ElCampoAguanta");
       await p?.update({ "system.activo": false });
       const n = await a.herir(d.despues.dano, { motivo: "campo" });
-      return `El campo peta y se come ${pupas(n)}.`;
+      return tr("fanhunter.UI.ElCampoPetaYSeCome", { n: pupas(n) });
     }
   },
   caida: {
@@ -255,14 +256,14 @@ export const DESPUES = {
       const menos = d.total >= 15 ? 2 : d.total >= 10 ? 1 : 0, t = await tirarDados(Math.max(0, d.despues.dados - menos), false);
       await mostrarDados(t.roll);
       const n = d.despues.mitad ? mitad(t.total) : t.total;
-      await a.herir(n, { motivo: "caída" });
-      return `${menos ? `Cae bien: ${menos}d menos de daño. ` : ""}Pierde ${pupas(n)}.`;
+      await a.herir(n, { motivo: tr("fanhunter.UI.Caida") });
+      return tr("fanhunter.UI.PPierdeN", { p: menos ? tr("fanhunter.UI.CaeBienMenosDMenosDe", { menos }) : "", n: pupas(n) });
     }
   },
-  toxina: { hacer: async (d, r, a) => { if (r.exito) return "La toxina no le afecta."; const n = await a.herir(d.despues.dano, { motivo: "toxina" }); return `${d.despues.efecto}${n ? ` y ${pupas(n)} de daño directo` : ""}. Tendrá que repetir el chequeo al pasar otra vez la incubación (${d.despues.incubacion}).`; } },
-  frio: { hacer: async (_d, r, a) => { if (r.exito) return "Lo soporta."; const t = await tirarDados(2, false); await mostrarDados(t.roll); await a.herir(t.total, { motivo: "clima" }); return `Pierde ${pupas(t.total)}.`; } },
-  bajona: { hacer: async (d, r, a) => { if (r.exito) return "Se le pasa sin bajona."; await a.createEmbeddedDocuments("Item", [{ name: "Bajona de drogas de combate", type: "efecto", img: icono("efecto"), system: { ambito: d.despues.ambito, dados: -1, duracion: "24 horas" } }]); return "Le entra la bajona: −1d a ese atributo durante 24 horas."; } },
-  marcha: { hacer: async (d, r) => (d.total >= 30 ? "¡Quíntuple de lo normal!" : r.exito ? "Cuádruple de lo normal." : "En algún punto del recorrido se la pega.") }
+  toxina: { hacer: async (d, r, a) => { if (r.exito) return tr("fanhunter.UI.LaToxinaNoLeAfecta"); const n = await a.herir(d.despues.dano, { motivo: "toxina" }); return tr("fanhunter.UI.EfectoPTendraQueRepetirEl", { efecto: d.despues.efecto, p: n ? tr("fanhunter.UI.YNDeDanoDirecto", { n: pupas(n) }) : "", incubacion: d.despues.incubacion }); } },
+  frio: { hacer: async (_d, r, a) => { if (r.exito) return tr("fanhunter.UI.LoSoporta"); const t = await tirarDados(2, false); await mostrarDados(t.roll); await a.herir(t.total, { motivo: "clima" }); return tr("fanhunter.UI.PierdeTotal", { total: pupas(t.total) }); } },
+  bajona: { hacer: async (d, r, a) => { if (r.exito) return tr("fanhunter.UI.SeLePasaSinBajona"); await a.createEmbeddedDocuments("Item", [{ name: tr("fanhunter.UI.BajonaDeDrogasDeCombate"), type: "efecto", img: icono("efecto"), system: { ambito: d.despues.ambito, dados: -1, duracion: "24 horas" } }]); return tr("fanhunter.UI.LeEntraLaBajona1dA"); } },
+  marcha: { hacer: async (d, r) => (d.total >= 30 ? tr("fanhunter.UI.QuintupleDeLoNormal") : r.exito ? tr("fanhunter.UI.CuadrupleDeLoNormal") : tr("fanhunter.UI.EnAlgunPuntoDelRecorridoSe")) }
 };
 export const rutaEspecialidad = (a, ruta, valor) => {
   if (!ruta.startsWith("especialidad:")) return { [ruta]: valor };
@@ -287,7 +288,7 @@ async function abrirCompeticion(actor, prep, op) {
   return crearTarjeta("competicion", { motivo: prep.motivo, contra, nota: op.nota ?? "", participantes: [participante(actor, prep, t)] }, { actor, rolls: t.roll ? [t.roll] : [] });
 }
 const participante = (actor, prep, t) => ({ uuid: actor.uuid, nombre: actor.name, img: actor.img, prueba: `${prep.r.nombre} ${prep.dados}d`, total: t.total, dados: t.dados, potra: 0, sinPotra: !!actor.concentrado && actor.concentrado.id !== prep.r.clave });
-const nombrePrueba = p => { const [c, k] = p.split(":"); return c === "habilidad" ? HABILIDADES[k]?.nombre : c === "atributo" ? { agallas: "Agallas", musculos: "Músculos", hostias: "Hostias" }[k] ?? k : ""; };
+const nombrePrueba = p => { const [c, k] = p.split(":"); return c === "habilidad" ? HABILIDADES[k]?.nombre : c === "atributo" ? { agallas: tr("fanhunter.UI.Agallas"), musculos: tr("fanhunter.UI.Musculos"), hostias: tr("fanhunter.UI.Hostias") }[k] ?? k : ""; };
 VISTAS.competicion = d => {
   const r = clasificar(d.participantes), con = ajuste("criticos"), abierta = d.participantes.length < 2;
   return { ...d, abierta, contraNombre: d.contra ? nombrePrueba(d.contra) : "", empate: !abierta && !r.some(x => x.gana), participantes: d.participantes.map((p, i) => ({ ...p, ...r[i], critico: con && r[i].critico, pifia: con && r[i].pifia })) };
@@ -302,18 +303,18 @@ export async function sumarDados(m, t, potra = 1) {
 }
 const deQuien = (id, usuario) => {
   const m = game.messages.get(id), d = m?.flags[ID]?.datos;
-  if (!d?.uuid || (usuario && !usuario.isGM && !actorDe(d.uuid)?.testUserPermission(usuario, "OWNER"))) throw new Error("Esa tirada no es tuya.");
+  if (!d?.uuid || (usuario && !usuario.isGM && !actorDe(d.uuid)?.testUserPermission(usuario, "OWNER"))) throw new Error(tr("fanhunter.UI.EsaTiradaNoEsTuya"));
   return m;
 };
 PETICIONES.sumarDados = async ({ id, total, dados, potra }, usuario) => {
-  if (!Array.isArray(dados) || dados.some(n => !(n >= 1 && n <= 6)) || dados.reduce((s, n) => s + n, 0) !== total) throw new Error("Tirada no válida.");
+  if (!Array.isArray(dados) || dados.some(n => !(n >= 1 && n <= 6)) || dados.reduce((s, n) => s + n, 0) !== total) throw new Error(tr("fanhunter.UI.TiradaNoValida"));
   await sumarDados(deQuien(id, usuario), { total, dados }, potra ? 1 : 0);
 };
 PETICIONES.resolver = async ({ id }, usuario) => { await aplicarDespues(deQuien(id, usuario)); };
 
 PETICIONES.potraTemporal = async ({ id, uuid }) => {
   const m = game.messages.get(id), d = datosDe(m), a = actorDe(uuid), asalto = game.combat?.started ? `${game.combat.id}-${game.combat.round}` : "";
-  if (m.flags[ID].tipo !== "tacticas" || !a || d.dados.length >= d.puntos) throw new Error("Ya no queda potra que repartir.");
+  if (m.flags[ID].tipo !== "tacticas" || !a || d.dados.length >= d.puntos) throw new Error(tr("fanhunter.UI.YaNoQuedaPotraQueRepartir"));
   if (asalto && a.getFlag(ID, "potraAsalto") === asalto) throw new Error(`${a.name} ya ha recibido potra este asalto.`);
   await a.update({ "system.potra.temporal": a.system.potra.temporal + 1, [`flags.${ID}.potraAsalto`]: asalto });
   await repintar(m, { dados: [...d.dados, a.name] });
@@ -326,7 +327,7 @@ Object.assign(BOTONES, {
     puede: d => !d.hecho && !d.sinPotra && !d.auto && esMio(d.uuid) && (actorDe(d.uuid)?.potraDisponible ?? 0) > 0,
     async hacer(m, d) {
       const a = actorDe(d.uuid);
-      if (!(await a.gastarPotra())) return avisar("No te queda potra. En Fanhunter no se fía.");
+      if (!(await a.gastarPotra())) return avisar(tr("fanhunter.UI.NoTeQuedaPotraEnFanhunter"));
       const t = await tirarDados(1);
       await mostrarDados(t.roll);
       await sumarDados(m, t);
@@ -342,7 +343,7 @@ Object.assign(BOTONES, {
   avanzar: {
     puede: d => game.user.isGM && !d.hecho && !conResultado(d).exito && !d.avanza && actorDe(d.uuid)?.type === "narizon",
     async hacer(m, d) {
-      if (actorDe(d.uuid)?.potraDisponible && !d.sinPotra) return avisar("Primero que se gaste la potra. Que aquí hay mucho listo.");
+      if (actorDe(d.uuid)?.potraDisponible && !d.sinPotra) return avisar(tr("fanhunter.UI.PrimeroQueSeGasteLaPotra"));
       await repintar(m, { avanza: true });
       if (d.despues) await aplicarDespues(m);
     }
@@ -350,9 +351,9 @@ Object.assign(BOTONES, {
   oponerse: {
     async hacer(m, d) {
       const { miNarizon } = await import("./documentos.mjs"), a = miNarizon();
-      if (!a) return avisar("Selecciona el token de quien se opone.");
+      if (!a) return avisar(tr("fanhunter.UI.SeleccionaElTokenDeQuienSe"));
       if (d.participantes.some(p => p.uuid === a.uuid)) return avisar(`${a.name} ya participa.`);
-      const prep = await preparar(a, d.contra || "atributo:agallas", { competir: true, fija: true, motivo: d.motivo, titulo: `${a.name} se opone` });
+      const prep = await preparar(a, d.contra || "atributo:agallas", { competir: true, fija: true, motivo: d.motivo, titulo: tr("fanhunter.UI.NameSeOpone", { name: a.name }) });
       if (!prep) return;
       const t = await lanzar(prep);
       await mostrarDados(t.roll);
@@ -363,7 +364,7 @@ Object.assign(BOTONES, {
     puede: (d, _m, x) => { const p = d.participantes[x.i]; return !!p && !p.sinPotra && d.participantes.length > 1 && esMio(p.uuid) && (actorDe(p.uuid)?.potraDisponible ?? 0) > 0; },
     async hacer(m, d, { i }) {
       const p = d.participantes[i];
-      if (!(await actorDe(p.uuid).gastarPotra())) return avisar("No te queda potra.");
+      if (!(await actorDe(p.uuid).gastarPotra())) return avisar(tr("fanhunter.UI.NoTeQuedaPotra"));
       const t = await tirarDados(1);
       await mostrarDados(t.roll);
       await participar(m, { ...p, total: p.total + t.total, dados: [...p.dados, ...t.dados], potra: p.potra + 1 });
@@ -373,7 +374,7 @@ Object.assign(BOTONES, {
   tirarPedido: {
     async hacer(_m, d, _x, ev) {
       const { miNarizon } = await import("./documentos.mjs"), a = miNarizon();
-      if (!a) return avisar("Selecciona un token o asigna un narizón a tu usuario.");
+      if (!a) return avisar(tr("fanhunter.UI.SeleccionaUnTokenOAsignaUn"));
       return chequeo(a, d.prueba, { dificultad: d.dificultad, fija: true, motivo: d.motivo, rapido: ev.shiftKey, ...(d.prueba === "canguelo" ? { fobia: d.fobia } : {}) });
     }
   },
@@ -382,7 +383,7 @@ Object.assign(BOTONES, {
     puede: d => d.dados.length < d.puntos,
     async hacer(m, _d) {
       const { miNarizon } = await import("./documentos.mjs"), a = miNarizon();
-      if (!a) return avisar("Selecciona el token de quien recibe la potra.");
+      if (!a) return avisar(tr("fanhunter.UI.SeleccionaElTokenDeQuienRecibe"));
       await pedir("potraTemporal", { id: m.id, uuid: a.uuid });
     }
   }
