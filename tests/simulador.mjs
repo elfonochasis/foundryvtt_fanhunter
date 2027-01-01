@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import Handlebars from "handlebars";
 import { compendios } from "../tools/compendios.mjs";
+import { i18n, localize } from "./i18n-simulado.mjs";
 
 const raiz = new URL("..", import.meta.url).pathname;
 const get = (o, r) => r.split(".").reduce((a, k) => a?.[k], o);
@@ -105,7 +106,7 @@ Object.assign(globalThis, {
   ui: { notifications: { warn: t => simulador.avisos.push(t), info: t => simulador.avisos.push(t) } }, fromUuid: async u => registro.get(u) ?? null,
   CONFIG: { Actor: { dataModels: {} }, Item: { dataModels: {} }, sounds: {}, queries: {}, statusEffects: [], specialStatusEffects: {}, Combat: {} },
   game: {
-    user: director, userId: "gm", actors: new Coleccion(), messages: new Coleccion(), packs: new Map(), i18n: { lang: "es" }, users: { activeGM: director }, keybindings: { register() {} }, combat: null,
+    user: director, userId: "gm", actors: new Coleccion(), messages: new Coleccion(), packs: new Map(), i18n, users: { activeGM: director }, keybindings: { register() {} }, combat: null,
     settings: { get: (_a, k) => clon(ajustes.get(k)), set: async (_a, k, v) => { if (!game.user.isGM) throw new Error("solo el DJ escribe ajustes de mundo"); ajustes.set(k, clon(v)); }, register: (_a, k, o) => ajustes.set(k, o.default), registerMenu() {} }
   },
   foundry: {
@@ -119,7 +120,7 @@ Object.assign(globalThis, {
   }
 });
 const H = globalThis.Handlebars, SS = H.SafeString;
-H.registerHelper({ eq: (a, b) => a === b, not: v => !v, and: (...a) => a.slice(0, -1).every(Boolean), or: (...a) => a.slice(0, -1).some(Boolean), lte: (a, b) => a <= b, gt: (a, b) => a > b, checked: v => (v ? "checked" : ""), disabled: v => (v ? "disabled" : ""), selectOptions: (o, { hash }) => new SS(Object.entries(o).map(([k, v]) => `<option value="${k}" ${k === hash.selected ? "selected" : ""}>${v}</option>`).join("")) });
+H.registerHelper({ localize, eq: (a, b) => a === b, not: v => !v, and: (...a) => a.slice(0, -1).every(Boolean), or: (...a) => a.slice(0, -1).some(Boolean), lte: (a, b) => a <= b, gt: (a, b) => a > b, checked: v => (v ? "checked" : ""), disabled: v => (v ? "disabled" : ""), selectOptions: (o, { hash }) => new SS(Object.entries(o).map(([k, v]) => `<option value="${k}" ${k === hash.selected ? "selected" : ""}>${v}</option>`).join("")) });
 for (const t of ["mods", "dados"]) H.registerPartial(`systems/fanhunter/templates/parte-${t}.hbs`, fs.readFileSync(`${raiz}templates/parte-${t}.hbs`, "utf8"));
 const cache = new Map();
 export function pintar(ruta, datos) {

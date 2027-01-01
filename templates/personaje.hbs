@@ -1,40 +1,40 @@
 <div class="fh-pagina">
-<nav class="fh-indice" aria-label="Secciones">
+<nav class="fh-indice" aria-label="{{localize "fanhunter.UI.Secciones"}}">
   {{#each (fhLista "ficha:Ficha" "atributos:Atributos" "armas:Armas" "poderes:Superpoderes" "conas:Coñas y taras" "equipo:Panoja y equipo" "notas:Notas")}}{{#with (fhPar this)}}<button type="button" data-action="irA" data-a="{{a}}">{{b}}</button>{{/with}}{{/each}}
-  {{#if editable}}<button type="button" class="fh-lapiz" data-action="editar" aria-pressed="{{editando}}" data-tooltip="{{#if editando}}Volver a jugar{{else}}Editar la ficha{{/if}}" aria-label="Editar la ficha"><i class="fa-solid {{#if editando}}fa-dice-six{{else}}fa-pen{{/if}}"></i></button>{{/if}}
+  {{#if editable}}<button type="button" class="fh-lapiz" data-action="editar" aria-pressed="{{editando}}" data-tooltip="{{#if editando}}{{localize "fanhunter.UI.VolverAJugar"}}{{else}}{{localize "fanhunter.UI.EditarLaFicha"}}{{/if}}" aria-label="{{localize "fanhunter.UI.EditarLaFicha"}}"><i class="fa-solid {{#if editando}}fa-dice-six{{else}}fa-pen{{/if}}"></i></button>{{/if}}
 </nav>
 
 <header class="fh-portada" data-seccion="ficha">
   <div class="fh-escena" aria-hidden="true"></div>
   <img class="fh-retrato" src="{{actor.img}}" alt="{{actor.name}}" {{#if editando}}data-action="editImage" data-edit="img"{{else}}data-action="retrato"{{/if}}>
-  <div class="fh-logo" role="img" aria-label="Fanhunter">Fanhunter</div>
+  <div class="fh-logo" role="img" aria-label="{{localize "fanhunter.UI.Fanhunter"}}">{{localize "fanhunter.UI.Fanhunter"}}</div>
   <div class="fh-quien">
-    <input class="fh-nombre" style="--letras: {{source.name.length}}" type="text" name="name" value="{{source.name}}" placeholder="Nombre" aria-label="Nombre" {{disabled (not editable)}}>
-    <p class="fh-arquetipo">{{#if arq}}{{arq.titulo}}{{else if system.detalle}}{{system.detalle}}{{else if nj}}Sin arquetipo{{/if}}{{#unless nj}}<span class="fh-estatus">{{lookup estatus system.estatus}}</span>{{/unless}}</p>
-    {{#if (or editando system.concepto)}}<input class="fh-concepto" type="text" name="system.concepto" value="{{source.system.concepto}}" placeholder="Mierdas de trasfondo: ¿de qué va este narizón?" aria-label="Trasfondo" {{disabled (not editable)}}>{{/if}}
-    {{#if regla}}<div class="fh-regla{{#if regla.usado}} usada{{/if}}"><button type="button" data-action="regla" {{disabled (not editable)}} data-tooltip="{{regla.html}}"><i class="fa-solid fa-star"></i> {{regla.nombre}}</button>{{#if regla.periodo}}<small>{{#if regla.usado}}Ya usada{{else}}{{regla.periodoTexto}}{{/if}}</small>{{/if}}</div>{{/if}}
+    <input class="fh-nombre" style="--letras: {{source.name.length}}" type="text" name="name" value="{{source.name}}" placeholder="{{localize "fanhunter.UI.Nombre"}}" aria-label="{{localize "fanhunter.UI.Nombre"}}" {{disabled (not editable)}}>
+    <p class="fh-arquetipo">{{#if arq}}{{arq.titulo}}{{else if system.detalle}}{{system.detalle}}{{else if nj}}{{localize "fanhunter.UI.SinArquetipo"}}{{/if}}{{#unless nj}}<span class="fh-estatus">{{lookup estatus system.estatus}}</span>{{/unless}}</p>
+    {{#if (or editando system.concepto)}}<input class="fh-concepto" type="text" name="system.concepto" value="{{source.system.concepto}}" placeholder="{{localize "fanhunter.UI.MierdasDeTrasfondoDeQueVa"}}" aria-label="{{localize "fanhunter.UI.Trasfondo"}}" {{disabled (not editable)}}>{{/if}}
+    {{#if regla}}<div class="fh-regla{{#if regla.usado}} usada{{/if}}"><button type="button" data-action="regla" {{disabled (not editable)}} data-tooltip="{{regla.html}}"><i class="fa-solid fa-star"></i> {{regla.nombre}}</button>{{#if regla.periodo}}<small>{{#if regla.usado}}{{localize "fanhunter.UI.YaUsada"}}{{else}}{{regla.periodoTexto}}{{/if}}</small>{{/if}}</div>{{/if}}
   </div>
 </header>
 
-{{#if vacio}}<div class="fh-aviso"><p><b>Narizón por estrenar.</b> Reparte dados, elige arquetipo y píllate unas coñas.</p><button type="button" class="fh-grande" data-action="crear" {{disabled (not editable)}}>Crear narizón</button></div>{{/if}}
+{{#if vacio}}<div class="fh-aviso"><p><b>{{localize "fanhunter.UI.NarizonPorEstrenar"}}</b> {{localize "fanhunter.UI.ReparteDadosEligeArquetipoYPillate"}}</p><button type="button" class="fh-grande" data-action="crear" {{disabled (not editable)}}>{{localize "fanhunter.UI.CrearNarizon"}}</button></div>{{/if}}
 
 <section class="fh-cuatro">
-  <div class="fh-parada" data-tooltip="Reflejos × 4: dificultad para darte cuerpo a cuerpo"><b>{{system.parada}}</b><span>Parada</span></div>
+  <div class="fh-parada" data-tooltip="{{localize "fanhunter.UI.Reflejos4DificultadParaDarteCuerpo"}}"><b>{{system.parada}}</b><span>{{localize "fanhunter.UI.Parada"}}</span></div>
   <div class="fh-pupas{{#if (lte system.pupas.value 0)}} mal{{/if}}">
-    <div class="fh-linea"><h3>Pupas</h3><span class="fh-estado">{{estado}}</span>
-      <span class="fh-cuenta"><input type="text" value="{{system.pupas.value}}" data-pupas inputmode="numeric" aria-label="Pupas actuales" data-tooltip="Escribe −5 o +5 para restar o sumar" {{disabled (not editable)}}> de {{#if editando}}<input type="number" name="system.pupas.base" value="{{source.system.pupas.base}}" placeholder="{{system.pupas.max}}" min="1" aria-label="Pupas totales">{{else}}{{system.pupas.max}}{{/if}}</span></div>
+    <div class="fh-linea"><h3>{{localize "fanhunter.UI.Pupas"}}</h3><span class="fh-estado">{{estado}}</span>
+      <span class="fh-cuenta"><input type="text" value="{{system.pupas.value}}" data-pupas inputmode="numeric" aria-label="{{localize "fanhunter.UI.PupasActuales"}}" data-tooltip="{{localize "fanhunter.UI.Escribe5O5ParaRestar"}}" {{disabled (not editable)}}> {{localize "fanhunter.UI.De"}} {{#if editando}}<input type="number" name="system.pupas.base" value="{{source.system.pupas.base}}" placeholder="{{system.pupas.max}}" min="1" aria-label="{{localize "fanhunter.UI.PupasTotales"}}">{{else}}{{system.pupas.max}}{{/if}}</span></div>
     <div class="fh-vida"><i style="width:{{pct}}%"></i><u style="width:{{negativas}}%"></u></div>
-    <p class="fh-acciones"><button type="button" data-action="curarse" {{disabled (not editable)}}>Curarse</button><button type="button" data-action="canguelo" {{disabled (not editable)}}>Canguelo</button>{{#if enllamas}}<button type="button" class="alerta" data-action="apagarse">Apagarse</button>{{/if}}{{#if cables}}<button type="button" class="alerta" data-action="calmarse">Calmarse</button>{{/if}}</p>
+    <p class="fh-acciones"><button type="button" data-action="curarse" {{disabled (not editable)}}>{{localize "fanhunter.UI.Curarse"}}</button><button type="button" data-action="canguelo" {{disabled (not editable)}}>{{localize "fanhunter.UI.Canguelo"}}</button>{{#if enllamas}}<button type="button" class="alerta" data-action="apagarse">{{localize "fanhunter.UI.Apagarse"}}</button>{{/if}}{{#if cables}}<button type="button" class="alerta" data-action="calmarse">{{localize "fanhunter.UI.Calmarse"}}</button>{{/if}}</p>
   </div>
   {{#if (or editando system.potra.max system.potra.temporal)}}<div class="fh-potra">
-    <div class="fh-linea"><h3>Potra</h3><span class="fh-cuenta"><input type="number" name="system.potra.value" value="{{source.system.potra.value}}" min="0" aria-label="Potra actual" {{disabled (not editable)}}> de {{#if editando}}<input type="number" name="system.potra.base" value="{{source.system.potra.base}}" placeholder="{{system.potra.max}}" min="0" aria-label="Potra total">{{else}}{{system.potra.max}}{{/if}}</span></div>
-    <div class="fh-treboles">{{#each treboles}}<button type="button" data-action="potra" data-n="{{n}}" class="{{#if lleno}}lleno{{/if}}" aria-label="Potra {{n}}" {{disabled (not @root.editable)}}><i class="fa-solid fa-clover"></i></button>{{/each}}{{#if system.potra.temporal}}<span class="fh-temporal" data-tooltip="Potra temporal de Tácticas: se gasta primero">+{{system.potra.temporal}}</span>{{/if}}</div>
+    <div class="fh-linea"><h3>{{localize "fanhunter.UI.Potra"}}</h3><span class="fh-cuenta"><input type="number" name="system.potra.value" value="{{source.system.potra.value}}" min="0" aria-label="{{localize "fanhunter.UI.PotraActual"}}" {{disabled (not editable)}}> {{localize "fanhunter.UI.De"}} {{#if editando}}<input type="number" name="system.potra.base" value="{{source.system.potra.base}}" placeholder="{{system.potra.max}}" min="0" aria-label="{{localize "fanhunter.UI.PotraTotal"}}">{{else}}{{system.potra.max}}{{/if}}</span></div>
+    <div class="fh-treboles">{{#each treboles}}<button type="button" data-action="potra" data-n="{{n}}" class="{{#if lleno}}lleno{{/if}}" aria-label="{{localize "fanhunter.UI.PotraN" n=n}}" {{disabled (not @root.editable)}}><i class="fa-solid fa-clover"></i></button>{{/each}}{{#if system.potra.temporal}}<span class="fh-temporal" data-tooltip="{{localize "fanhunter.UI.PotraTemporalDeTacticasSeGasta"}}">+{{system.potra.temporal}}</span>{{/if}}</div>
   </div>{{/if}}
-  {{#if nj}}<div class="fh-peequis"><div class="fh-linea"><h3>Peequis</h3><span class="fh-cuenta"><input type="number" name="system.peequis.value" value="{{source.system.peequis.value}}" min="0" aria-label="Peequis" {{disabled (not editable)}}></span></div><p class="fh-acciones"><button type="button" data-action="peequis" {{disabled (not editable)}}>Gastar</button></p></div>
-  {{else if editando}}<div class="fh-peequis"><h3>Estatus</h3><select name="system.estatus" aria-label="Estatus">{{selectOptions estatus selected=system.estatus}}</select></div>{{/if}}
+  {{#if nj}}<div class="fh-peequis"><div class="fh-linea"><h3>{{localize "fanhunter.UI.Peequis"}}</h3><span class="fh-cuenta"><input type="number" name="system.peequis.value" value="{{source.system.peequis.value}}" min="0" aria-label="{{localize "fanhunter.UI.Peequis"}}" {{disabled (not editable)}}></span></div><p class="fh-acciones"><button type="button" data-action="peequis" {{disabled (not editable)}}>{{localize "fanhunter.UI.Gastar"}}</button></p></div>
+  {{else if editando}}<div class="fh-peequis"><h3>{{localize "fanhunter.UI.Estatus"}}</h3><select name="system.estatus" aria-label="{{localize "fanhunter.UI.Estatus"}}">{{selectOptions estatus selected=system.estatus}}</select></div>{{/if}}
 </section>
 
-{{#if efectos.length}}<ul class="fh-efectos">{{#each efectos}}<li data-item-id="{{id}}"><b>{{fhMas s.dados}}d</b> {{i.name}}{{#if s.duracion}} <small>{{s.duracion}}</small>{{/if}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="Quitar {{i.name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}</ul>{{/if}}
+{{#if efectos.length}}<ul class="fh-efectos">{{#each efectos}}<li data-item-id="{{id}}"><b>{{fhMas s.dados}}d</b> {{i.name}}{{#if s.duracion}} <small>{{s.duracion}}</small>{{/if}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="{{localize "fanhunter.UI.QuitarName" name=i.name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}</ul>{{/if}}
 
 <section class="fh-atributos" data-seccion="atributos">
   {{#each atributos}}
@@ -46,7 +46,7 @@
     <ul>
       {{#each habs}}<li class="{{#unless v}}cero{{/unless}}">{{#if @root.editando}}<input type="number" name="system.habilidades.{{h}}" value="{{v}}" min="0" aria-label="{{nombre}}">{{else}}<b>{{#if v}}{{v}}{{else}}–{{/if}}</b>{{/if}}<button type="button" class="draggable" draggable="true" data-action="tirar" data-prueba="habilidad:{{h}}" data-tooltip="{{ayuda}}" {{disabled (not @root.editable)}}>{{nombre}}</button></li>{{/each}}
       {{#each familias}}
-        {{#each esps}}<li>{{#if @root.editando}}<input type="number" value="{{dados}}" min="0" data-esp="{{id}}" data-k="dados" aria-label="Dados"><span class="fh-esp">{{../corto}}<input type="text" value="{{nombre}}" data-esp="{{id}}" data-k="nombre" placeholder="¿de qué?" aria-label="Especialidad de {{../nombre}}"></span><button type="button" class="fh-mini" data-action="quitarEsp" data-id="{{id}}" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></button>{{else}}<b>{{dados}}</b><button type="button" class="draggable" draggable="true" data-action="tirar" data-prueba="especialidad:{{id}}" data-tooltip="{{../ayuda}}" {{disabled (not @root.editable)}}>{{../nombre}} <em>({{nombre}})</em>{{#if temporal}} <i class="fa-solid fa-hourglass-half" data-tooltip="Hasta el final de la sesión"></i>{{/if}}</button>{{/if}}</li>{{/each}}
+        {{#each esps}}<li>{{#if @root.editando}}<input type="number" value="{{dados}}" min="0" data-esp="{{id}}" data-k="dados" aria-label="{{localize "fanhunter.UI.Dados"}}"><span class="fh-esp">{{../corto}}<input type="text" value="{{nombre}}" data-esp="{{id}}" data-k="nombre" placeholder="{{localize "fanhunter.UI.DeQue"}}" aria-label="{{localize "fanhunter.UI.EspecialidadDeNombre" nombre=../nombre}}"></span><button type="button" class="fh-mini" data-action="quitarEsp" data-id="{{id}}" aria-label="{{localize "fanhunter.UI.Quitar"}}"><i class="fa-solid fa-xmark"></i></button>{{else}}<b>{{dados}}</b><button type="button" class="draggable" draggable="true" data-action="tirar" data-prueba="especialidad:{{id}}" data-tooltip="{{../ayuda}}" {{disabled (not @root.editable)}}>{{../nombre}} <em>({{nombre}})</em>{{#if temporal}} <i class="fa-solid fa-hourglass-half" data-tooltip="{{localize "fanhunter.UI.HastaElFinalDeLaSesion"}}"></i>{{/if}}</button>{{/if}}</li>{{/each}}
         {{#if @root.editando}}<li class="fh-anade"><button type="button" data-action="nuevaEsp" data-hab="{{h}}"><i class="fa-solid fa-plus"></i> {{nombre}}</button></li>{{/if}}
       {{/each}}
     </ul>
@@ -55,45 +55,45 @@
 </section>
 
 <section class="fh-panel-s" data-seccion="armas">
-  <h2>Armas</h2>
+  <h2>{{localize "fanhunter.UI.Armas"}}</h2>
   <div class="fh-barra">
-    <button type="button" data-action="defensaTotal" aria-pressed="{{defensaTotal}}" data-tooltip="Gastas la acción y puedes defenderte de todos los ataques hasta tu próximo turno" {{disabled (not editable)}}>Centrarse en defenderse</button>
-    {{#if hayTacticas}}<button type="button" data-action="tacticas" data-tooltip="Chequeo Normal de Tácticas: repartes potra temporal" {{disabled (not editable)}}>Dar órdenes</button>{{/if}}
-    {{#if puedeFuria}}<button type="button" data-action="furia" aria-pressed="{{berserker}}" {{disabled (not editable)}}>Furia berserker</button>{{/if}}
-    <button type="button" data-action="marcha" data-tooltip="10 m andando, 30 a saco. Con Atletismo Chungo, 40; con Absurdo, 50" {{disabled (not editable)}}>Forzar la marcha</button>
+    <button type="button" data-action="defensaTotal" aria-pressed="{{defensaTotal}}" data-tooltip="{{localize "fanhunter.UI.GastasLaAccionYPuedesDefenderte"}}" {{disabled (not editable)}}>{{localize "fanhunter.UI.CentrarseEnDefenderse"}}</button>
+    {{#if hayTacticas}}<button type="button" data-action="tacticas" data-tooltip="{{localize "fanhunter.UI.ChequeoNormalDeTacticasRepartesPotra"}}" {{disabled (not editable)}}>{{localize "fanhunter.UI.DarOrdenes"}}</button>{{/if}}
+    {{#if puedeFuria}}<button type="button" data-action="furia" aria-pressed="{{berserker}}" {{disabled (not editable)}}>{{localize "fanhunter.UI.FuriaBerserker"}}</button>{{/if}}
+    <button type="button" data-action="marcha" data-tooltip="{{localize "fanhunter.UI.N10MAndando30ASaco"}}" {{disabled (not editable)}}>{{localize "fanhunter.UI.ForzarLaMarcha"}}</button>
   </div>
   <ul class="fh-tabla fh-armas">
     {{#each armas}}
     <li class="draggable" draggable="true" data-item-id="{{id}}">
-      <button type="button" class="fh-icono" data-action="abrirItem" aria-label="Ver {{i.name}}"><img src="{{i.img}}" alt=""></button>
-      <div class="fh-que"><b>{{i.name}}</b>{{#if tirable}} <small>×{{s.cantidad}}</small>{{/if}}<span>{{dano}}{{#if alcance}}, {{alcance}} m{{/if}}{{#if s.rafaga}}, ráfaga{{/if}}{{#if (gt s.manos 1)}}, dos manos{{/if}}{{#if municion}}, {{municion}}{{/if}}</span>{{#if especiales.length}}<span class="fh-tags">{{#each especiales}}<em data-tooltip="{{ayuda}}">{{nombre}}</em>{{/each}}</span>{{/if}}</div>
-      <button type="button" class="fh-mano" data-action="equipar" aria-pressed="{{s.equipada}}" data-tooltip="{{#if s.equipada}}La lleva en la mano{{else}}Guardada{{/if}}" aria-label="En la mano" {{disabled (not @root.editable)}}><i class="fa-solid fa-hand"></i></button>
-      {{#if cargador}}<button type="button" class="fh-cargador{{#if vacio}} vacio{{/if}}" data-action="recargar" data-tooltip="Recargar" {{disabled (not @root.editable)}}><i class="fa-solid fa-rotate"></i> {{s.cargador.value}} <small>de {{s.cargador.max}}</small></button>{{/if}}
-      <button type="button" class="fh-fuego" data-action="atacar" {{disabled (not @root.editable)}}>{{#if (eq s.clase "cuerpo")}}¡Tortazo!{{else}}¡Fuego!{{/if}}</button>
-      {{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="Borrar"><i class="fa-solid fa-trash"></i></button>{{/if}}
+      <button type="button" class="fh-icono" data-action="abrirItem" aria-label="{{localize "fanhunter.UI.VerName" name=i.name}}"><img src="{{i.img}}" alt=""></button>
+      <div class="fh-que"><b>{{i.name}}</b>{{#if tirable}} <small>×{{s.cantidad}}</small>{{/if}}<span>{{dano}}{{#if alcance}}, {{alcance}} m{{/if}}{{#if s.rafaga}}{{localize "fanhunter.UI.Rafaga"}}{{/if}}{{#if (gt s.manos 1)}}{{localize "fanhunter.UI.DosManos"}}{{/if}}{{#if municion}}, {{municion}}{{/if}}</span>{{#if especiales.length}}<span class="fh-tags">{{#each especiales}}<em data-tooltip="{{ayuda}}">{{nombre}}</em>{{/each}}</span>{{/if}}</div>
+      <button type="button" class="fh-mano" data-action="equipar" aria-pressed="{{s.equipada}}" data-tooltip="{{#if s.equipada}}{{localize "fanhunter.UI.LaLlevaEnLaMano"}}{{else}}{{localize "fanhunter.UI.Guardada"}}{{/if}}" aria-label="{{localize "fanhunter.UI.EnLaMano"}}" {{disabled (not @root.editable)}}><i class="fa-solid fa-hand"></i></button>
+      {{#if cargador}}<button type="button" class="fh-cargador{{#if vacio}} vacio{{/if}}" data-action="recargar" data-tooltip="{{localize "fanhunter.UI.Recargar"}}" {{disabled (not @root.editable)}}><i class="fa-solid fa-rotate"></i> {{s.cargador.value}} <small>{{localize "fanhunter.UI.DeMax" max=s.cargador.max}}</small></button>{{/if}}
+      <button type="button" class="fh-fuego" data-action="atacar" {{disabled (not @root.editable)}}>{{#if (eq s.clase "cuerpo")}}{{localize "fanhunter.UI.Tortazo"}}{{else}}{{localize "fanhunter.UI.Fuego"}}{{/if}}</button>
+      {{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="{{localize "fanhunter.UI.Borrar"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
     </li>
     {{/each}}
-    <li><span class="fh-icono"><img src="{{desarmado}}" alt=""></span><div class="fh-que"><b>Desarmado</b><span>Músculos −1d</span></div><button type="button" class="fh-fuego" data-action="desarmado" {{disabled (not editable)}}>¡Tortazo!</button></li>
+    <li><span class="fh-icono"><img src="{{desarmado}}" alt=""></span><div class="fh-que"><b>{{localize "fanhunter.UI.Desarmado"}}</b><span>{{localize "fanhunter.UI.Musculos1d"}}</span></div><button type="button" class="fh-fuego" data-action="desarmado" {{disabled (not editable)}}>{{localize "fanhunter.UI.Tortazo"}}</button></li>
   </ul>
-  {{#if editando}}<p class="fh-anade"><button type="button" data-action="nuevoItem" data-tipo="arma"><i class="fa-solid fa-plus"></i> Arma</button></p>{{/if}}
+  {{#if editando}}<p class="fh-anade"><button type="button" data-action="nuevoItem" data-tipo="arma"><i class="fa-solid fa-plus"></i> {{localize "fanhunter.UI.Arma"}}</button></p>{{/if}}
 </section>
 
 <section class="fh-panel-s" data-seccion="poderes">
-  <h2>Superpoderes</h2>
-  {{#if cloaquero}}<p class="fh-barra"><button type="button" data-action="cloaquero">Tirar superpoder cloaquero</button></p>{{/if}}
+  <h2>{{localize "fanhunter.UI.Superpoderes"}}</h2>
+  {{#if cloaquero}}<p class="fh-barra"><button type="button" data-action="cloaquero">{{localize "fanhunter.UI.TirarSuperpoderCloaquero"}}</button></p>{{/if}}
   {{#if poderes.length}}<ul class="fh-tabla">
     {{#each poderes}}
     <li class="draggable{{#if activo}} encendido{{/if}}" draggable="true" data-item-id="{{id}}">
-      <button type="button" class="fh-icono" data-action="abrirItem" aria-label="Ver {{titulo}}"><img src="{{i.img}}" alt=""></button>
+      <button type="button" class="fh-icono" data-action="abrirItem" aria-label="{{localize "fanhunter.UI.VerTitulo" titulo=titulo}}"><img src="{{i.img}}" alt=""></button>
       <div class="fh-que" data-tooltip="{{fhTooltip texto s.pag}}"><b>{{titulo}}</b><span>{{tipo}}, {{atributo}}{{#if dados}}, {{dados}}{{/if}}{{#if mejoras}}. {{mejoras}}{{/if}}</span></div>
       <strong class="fh-valor">{{valor}}d</strong>
-      {{#unless innato}}<button type="button" data-action="activar" aria-pressed="{{activo}}" {{disabled (not @root.editable)}}>{{#if activo}}Apagar{{else}}Activar{{/if}}</button>{{/unless}}
-      <button type="button" class="{{#if usable}}fh-fuego{{/if}}" data-action="poder" {{disabled (not @root.editable)}}>{{#if usable}}Usar{{else}}Tirar{{/if}}</button>
-      {{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="Borrar"><i class="fa-solid fa-trash"></i></button>{{/if}}
+      {{#unless innato}}<button type="button" data-action="activar" aria-pressed="{{activo}}" {{disabled (not @root.editable)}}>{{#if activo}}{{localize "fanhunter.UI.Apagar"}}{{else}}{{localize "fanhunter.UI.Activar"}}{{/if}}</button>{{/unless}}
+      <button type="button" class="{{#if usable}}fh-fuego{{/if}}" data-action="poder" {{disabled (not @root.editable)}}>{{#if usable}}{{localize "fanhunter.UI.Usar"}}{{else}}{{localize "fanhunter.UI.Tirar"}}{{/if}}</button>
+      {{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="{{localize "fanhunter.UI.Borrar"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
     </li>
     {{/each}}
-  </ul>{{else}}<p class="fh-vacio">Ninguno. Arrástralos desde el compendio.</p>{{/if}}
-  {{#if editando}}<p class="fh-anade"><button type="button" data-action="nuevoItem" data-tipo="superpoder"><i class="fa-solid fa-plus"></i> Superpoder</button></p>{{/if}}
+  </ul>{{else}}<p class="fh-vacio">{{localize "fanhunter.UI.NingunoArrastralosDesdeElCompendio"}}</p>{{/if}}
+  {{#if editando}}<p class="fh-anade"><button type="button" data-action="nuevoItem" data-tipo="superpoder"><i class="fa-solid fa-plus"></i> {{localize "fanhunter.UI.Superpoder"}}</button></p>{{/if}}
 </section>
 
 <div class="fh-dos" data-seccion="conas">
@@ -104,35 +104,35 @@
       {{#each (lookup @root a)}}
       <li class="draggable{{#if s.usado}} usada{{/if}}" draggable="true" data-item-id="{{id}}">
         <button type="button" data-action="rasgo" data-tooltip="{{fhTooltip texto s.pag}}" {{disabled (not @root.editable)}}>{{titulo}}</button>
-        {{#if s.temporal}}<small>esta sesión</small>{{else if gastable}}<small>{{#if s.usado}}ya usada{{else}}{{periodo}}{{/if}}</small>{{/if}}
-        {{#if @root.editando}}<button type="button" class="fh-mini" data-action="abrirItem" aria-label="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="fh-mini" data-action="borrarItem" aria-label="Borrar"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        {{#if s.temporal}}<small>{{localize "fanhunter.UI.EstaSesion"}}</small>{{else if gastable}}<small>{{#if s.usado}}{{localize "fanhunter.UI.YaUsada2"}}{{else}}{{periodo}}{{/if}}</small>{{/if}}
+        {{#if @root.editando}}<button type="button" class="fh-mini" data-action="abrirItem" aria-label="{{localize "fanhunter.UI.Editar"}}"><i class="fa-solid fa-pen"></i></button><button type="button" class="fh-mini" data-action="borrarItem" aria-label="{{localize "fanhunter.UI.Borrar"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
       </li>
-      {{else}}<li class="fh-vacio">Ninguna.</li>{{/each}}
+      {{else}}<li class="fh-vacio">{{localize "fanhunter.UI.Ninguna"}}</li>{{/each}}
     </ul>
-    {{#if @root.editando}}<p class="fh-anade"><button type="button" data-action="nuevoItem" data-tipo="{{c}}"><i class="fa-solid fa-plus"></i> Añadir</button></p>{{/if}}
+    {{#if @root.editando}}<p class="fh-anade"><button type="button" data-action="nuevoItem" data-tipo="{{c}}"><i class="fa-solid fa-plus"></i> {{localize "fanhunter.UI.Anadir"}}</button></p>{{/if}}
   </section>
   {{/with}}{{/each}}
 </div>
 
 <section class="fh-panel-s" data-seccion="equipo">
-  <h2>Panoja y equipo</h2>
+  <h2>{{localize "fanhunter.UI.PanojaYEquipo"}}</h2>
   <div class="fh-panoja">
-    <label><input type="number" name="system.panoja" value="{{source.system.panoja}}" min="0" {{disabled (not editable)}}><span>MegaDicks</span></label>
-    <label><select name="system.carga" {{disabled (not editable)}}>{{selectOptions carga selected=system.carga}}</select><span>Carga: hasta {{cargaMax}} kg</span></label>
-    <p><b>{{#if proteccion}}{{proteccion}}{{else}}0{{/if}}</b><span>Protección</span></p>
-    <p><b>{{aguante}}</b><span>Asaltos sin respirar</span></p>
-    {{#if nj}}<button type="button" class="fh-grande" data-action="tienda" {{disabled (not editable)}}>Ir de compras</button>{{/if}}
+    <label><input type="number" name="system.panoja" value="{{source.system.panoja}}" min="0" {{disabled (not editable)}}><span>{{localize "fanhunter.UI.Megadicks"}}</span></label>
+    <label><select name="system.carga" {{disabled (not editable)}}>{{selectOptions carga selected=system.carga}}</select><span>{{localize "fanhunter.UI.CargaHastaCargamaxKg" cargaMax=cargaMax}}</span></label>
+    <p><b>{{#if proteccion}}{{proteccion}}{{else}}0{{/if}}</b><span>{{localize "fanhunter.UI.Proteccion"}}</span></p>
+    <p><b>{{aguante}}</b><span>{{localize "fanhunter.UI.AsaltosSinRespirar"}}</span></p>
+    {{#if nj}}<button type="button" class="fh-grande" data-action="tienda" {{disabled (not editable)}}>{{localize "fanhunter.UI.IrDeCompras"}}</button>{{/if}}
   </div>
   {{#if (or armaduras.length municiones.length equipo.length)}}<ul class="fh-tabla">
-    {{#each armaduras}}<li data-item-id="{{id}}" class="{{#if s.puesta}}encendido{{/if}}"><button type="button" class="fh-icono" data-action="abrirItem" aria-label="Ver {{i.name}}"><img src="{{i.img}}" alt=""></button><div class="fh-que"><b>{{i.name}}</b><span>{{tipo}}, protección {{s.categoria}}{{s.proteccion}}{{#if s.engorro}}, engorro{{/if}}</span></div><button type="button" data-action="vestir" aria-pressed="{{s.puesta}}" {{disabled (not @root.editable)}}>{{#if s.puesta}}Quitar{{else}}Poner{{/if}}</button>{{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="Borrar"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>{{/each}}
-    {{#each municiones}}<li data-item-id="{{id}}"><button type="button" class="fh-icono" data-action="abrirItem" aria-label="Ver {{name}}"><img src="{{img}}" alt=""></button><div class="fh-que"><b>{{name}}</b></div><span class="fh-pasos"><button type="button" data-action="cantidad" data-d="-1" aria-label="Quitar 1" {{disabled (not @root.editable)}}>−</button><b>{{system.unidades}}</b><button type="button" data-action="cantidad" data-d="1" aria-label="Sumar 1" {{disabled (not @root.editable)}}>+</button></span>{{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="Borrar"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>{{/each}}
-    {{#each equipo}}<li data-item-id="{{id}}"><button type="button" class="fh-icono" data-action="abrirItem" aria-label="Ver {{titulo}}"><img src="{{i.img}}" alt=""></button><div class="fh-que" data-tooltip="{{fhTooltip s.descripcion s.pag}}"><b>{{titulo}}</b>{{#if s.velocidad.kmh}}<span>{{s.velocidad.kmh}} km/h, {{s.velocidad.asalto}} m por asalto</span>{{/if}}</div>{{#if usable}}<button type="button" data-action="usarEquipo" {{disabled (not @root.editable)}}>Usar</button>{{/if}}<span class="fh-pasos"><button type="button" data-action="cantidad" data-d="-1" aria-label="Quitar 1" {{disabled (not @root.editable)}}>−</button><b>{{s.cantidad}}</b><button type="button" data-action="cantidad" data-d="1" aria-label="Sumar 1" {{disabled (not @root.editable)}}>+</button></span>{{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="Borrar"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>{{/each}}
+    {{#each armaduras}}<li data-item-id="{{id}}" class="{{#if s.puesta}}encendido{{/if}}"><button type="button" class="fh-icono" data-action="abrirItem" aria-label="{{localize "fanhunter.UI.VerName" name=i.name}}"><img src="{{i.img}}" alt=""></button><div class="fh-que"><b>{{i.name}}</b><span>{{localize "fanhunter.UI.TipoProteccionCategoriaProteccion" tipo=tipo categoria=s.categoria proteccion=s.proteccion}}{{#if s.engorro}}{{localize "fanhunter.UI.Engorro2"}}{{/if}}</span></div><button type="button" data-action="vestir" aria-pressed="{{s.puesta}}" {{disabled (not @root.editable)}}>{{#if s.puesta}}{{localize "fanhunter.UI.Quitar"}}{{else}}{{localize "fanhunter.UI.Poner"}}{{/if}}</button>{{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="{{localize "fanhunter.UI.Borrar"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>{{/each}}
+    {{#each municiones}}<li data-item-id="{{id}}"><button type="button" class="fh-icono" data-action="abrirItem" aria-label="{{localize "fanhunter.UI.VerName" name=name}}"><img src="{{img}}" alt=""></button><div class="fh-que"><b>{{name}}</b></div><span class="fh-pasos"><button type="button" data-action="cantidad" data-d="-1" aria-label="{{localize "fanhunter.UI.Quitar1"}}" {{disabled (not @root.editable)}}>−</button><b>{{system.unidades}}</b><button type="button" data-action="cantidad" data-d="1" aria-label="{{localize "fanhunter.UI.Sumar1"}}" {{disabled (not @root.editable)}}>+</button></span>{{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="{{localize "fanhunter.UI.Borrar"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>{{/each}}
+    {{#each equipo}}<li data-item-id="{{id}}"><button type="button" class="fh-icono" data-action="abrirItem" aria-label="{{localize "fanhunter.UI.VerTitulo" titulo=titulo}}"><img src="{{i.img}}" alt=""></button><div class="fh-que" data-tooltip="{{fhTooltip s.descripcion s.pag}}"><b>{{titulo}}</b>{{#if s.velocidad.kmh}}<span>{{localize "fanhunter.UI.KmhKmHAsaltoMPor" kmh=s.velocidad.kmh asalto=s.velocidad.asalto}}</span>{{/if}}</div>{{#if usable}}<button type="button" data-action="usarEquipo" {{disabled (not @root.editable)}}>{{localize "fanhunter.UI.Usar"}}</button>{{/if}}<span class="fh-pasos"><button type="button" data-action="cantidad" data-d="-1" aria-label="{{localize "fanhunter.UI.Quitar1"}}" {{disabled (not @root.editable)}}>−</button><b>{{s.cantidad}}</b><button type="button" data-action="cantidad" data-d="1" aria-label="{{localize "fanhunter.UI.Sumar1"}}" {{disabled (not @root.editable)}}>+</button></span>{{#if @root.editando}}<button type="button" class="fh-mini" data-action="borrarItem" aria-label="{{localize "fanhunter.UI.Borrar"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>{{/each}}
   </ul>{{/if}}
-  {{#if editando}}<p class="fh-anade"><button type="button" data-action="nuevoItem" data-tipo="equipo"><i class="fa-solid fa-plus"></i> Cachivache</button><button type="button" data-action="nuevoItem" data-tipo="armadura"><i class="fa-solid fa-plus"></i> Armadura</button><button type="button" data-action="nuevoItem" data-tipo="municion"><i class="fa-solid fa-plus"></i> Munición</button><button type="button" data-action="nuevoItem" data-tipo="efecto"><i class="fa-solid fa-plus"></i> Efecto</button></p>{{/if}}
+  {{#if editando}}<p class="fh-anade"><button type="button" data-action="nuevoItem" data-tipo="equipo"><i class="fa-solid fa-plus"></i> {{localize "fanhunter.UI.Cachivache"}}</button><button type="button" data-action="nuevoItem" data-tipo="armadura"><i class="fa-solid fa-plus"></i> {{localize "fanhunter.UI.Armadura"}}</button><button type="button" data-action="nuevoItem" data-tipo="municion"><i class="fa-solid fa-plus"></i> {{localize "fanhunter.UI.Municion"}}</button><button type="button" data-action="nuevoItem" data-tipo="efecto"><i class="fa-solid fa-plus"></i> {{localize "fanhunter.UI.Efecto"}}</button></p>{{/if}}
 </section>
 
 <section class="fh-caja" data-seccion="notas">
-  <h2>{{#if nj}}Lo que no te quepa en otra parte{{else}}De qué va{{/if}}</h2>
+  <h2>{{#if nj}}{{localize "fanhunter.UI.LoQueNoTeQuepaEn"}}{{else}}{{localize "fanhunter.UI.DeQueVa"}}{{/if}}</h2>
   {{#if editable}}<prose-mirror name="system.notas" value="{{source.system.notas}}" data-document-uuid="{{actor.uuid}}" toggled>{{{html.notas}}}</prose-mirror>{{else}}{{{html.notas}}}{{/if}}
 </section>
 <footer class="fh-ciudad" aria-hidden="true"></footer>

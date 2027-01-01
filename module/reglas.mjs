@@ -1,5 +1,6 @@
 /** Las cuentas del manual, sin Foundry: se prueban solas en tests/reglas.test.mjs. */
 import { HABILIDADES, FISICOS } from "./config.mjs";
+import { t as tr } from "./i18n.mjs";
 
 export const mitad = n => Math.floor(n / 2); // La regla del redondeo (71): siempre hacia abajo.
 
@@ -95,7 +96,7 @@ export function enChorrazo(p, a, b, ancho) {
 
 /* ---------- Creación de narizones (15-34) ---------- */
 
-const dados = n => `${n} ${n === 1 ? "dado" : "dados"}`, puntos = n => `${n} ${n === 1 ? "punto" : "puntos"}`, quedan = n => `Te ${n === 1 ? "queda" : "quedan"} ${dados(n)}`;
+const dados = n => `${n} ${n === 1 ? "dado" : "dados"}`, puntos = n => `${n} ${n === 1 ? "punto" : "puntos"}`, quedan = n => tr("fanhunter.UI.TePN", { p: n === 1 ? tr("fanhunter.UI.Queda") : tr("fanhunter.UI.Quedan2"), n: dados(n) });
 
 /**
  * Revisa una creación a medias y devuelve las cuentas y lo que falta.
@@ -105,16 +106,16 @@ const dados = n => `${n} ${n === 1 ? "dado" : "dados"}`, puntos = n => `${n} ${n
 export function revisarCreacion(e) {
   const faltas = [], a = e.arquetipo, veces = k => e.conas.filter(c => c.clave === k).length;
   const suma = Object.values(e.atributos).reduce((s, n) => s + n, 0);
-  if (suma !== 20) faltas.push(suma < 20 ? `${quedan(20 - suma)} de atributos.` : `Te has pasado en ${dados(suma - 20)} de atributos.`);
+  if (suma !== 20) faltas.push(suma < 20 ? tr("fanhunter.UI.SumaDeAtributos", { suma: quedan(20 - suma) }) : tr("fanhunter.UI.TeHasPasadoEnPDe", { p: dados(suma - 20) }));
   const atributos = { ...e.atributos };
   for (const k of e.superatributos) atributos[k]++;
   const superatributo = veces("superatributo");
-  if (superatributo !== e.superatributos.length) faltas.push("Elige el atributo de cada Superatributo.");
+  if (superatributo !== e.superatributos.length) faltas.push(tr("fanhunter.UI.EligeElAtributoDeCadaSuperatributo"));
 
   const innatas = Object.fromEntries(Object.entries(HABILIDADES).filter(([, h]) => h.in).map(([k, h]) => [k, mitad(atributos[h.atributo])]));
   const filas = [
     ...Object.entries(e.habilidades).filter(([k]) => HABILIDADES[k] && !HABILIDADES[k].esp).map(([k, n]) => ({ hab: k, nombre: HABILIDADES[k].nombre, dados: n, total: n + (innatas[k] ?? 0) })),
-    ...e.especialidades.map(x => ({ hab: x.hab, nombre: `${HABILIDADES[x.hab].nombre} (${x.nombre || "sin especificar"})`, dados: x.dados, total: x.dados }))
+    ...e.especialidades.map(x => ({ hab: x.hab, nombre: `${HABILIDADES[x.hab].nombre} (${x.nombre || tr("fanhunter.UI.SinEspecificar")})`, dados: x.dados, total: x.dados }))
   ].filter(f => f.dados > 0);
   const gastados = filas.reduce((s, f) => s + f.dados, 0);
   const perro = veces("perro-viejo") * 3, maximo = a?.maximo ?? 4;
@@ -123,28 +124,28 @@ export function revisarCreacion(e) {
   for (const f of filas) {
     const x = Math.max(0, f.total - maximo);
     exceso += x;
-    if (x > veces("perro-viejo") * 2) faltas.push(`${f.nombre} no puede pasar de ${maximo + veces("perro-viejo") * 2}d.`);
+    if (x > veces("perro-viejo") * 2) faltas.push(tr("fanhunter.UI.NombreNoPuedePasarDeP", { nombre: f.nombre, p: maximo + veces("perro-viejo") * 2 }));
   }
-  if (exceso > perro) faltas.push(`Ninguna habilidad puede pasar de ${maximo}d.`);
-  if (e.especialidades.some(x => x.dados > 0 && !x.nombre.trim())) faltas.push("Pon nombre a las especialidades.");
+  if (exceso > perro) faltas.push(tr("fanhunter.UI.NingunaHabilidadPuedePasarDeMaximo", { maximo }));
+  if (e.especialidades.some(x => x.dados > 0 && !x.nombre.trim())) faltas.push(tr("fanhunter.UI.PonNombreALasEspecialidades"));
 
   const poder = e.poderes.filter(p => !p.regalo).reduce((s, p) => s + p.coste, 0);
   const bolsa = (a?.puntosPoder ?? 0) + veces("superpoderes-adicionales") * 4;
   const deLibres = Math.max(0, poder - bolsa);
   const total = (a?.total ?? 0) + perro, enObligatorias = filas.filter(f => a?.obligatorios.includes(f.hab)).reduce((s, f) => s + f.dados, 0);
-  if (!a) faltas.push("Elige un arquetipo.");
+  if (!a) faltas.push(tr("fanhunter.UI.EligeUnArquetipo"));
   else {
-    if (deLibres > a.libresPoder) faltas.push(a.libresPoder ? `Solo puedes pasar ${a.libresPoder} dados a superpoderes; te pasas en ${puntos(deLibres - a.libresPoder)} de superpoderes.` : `Te pasas en ${puntos(deLibres)} de superpoderes.`);
-    if (a.puntosPoder && poder < a.puntosPoder) faltas.push(`Tienes que gastar ${a.puntosPoder} puntos de superpoderes: faltan ${a.puntosPoder - poder}.`);
-    if (enObligatorias < a.minimo) faltas.push(`Al menos ${a.minimo} dados van a las habilidades del arquetipo: faltan ${a.minimo - enObligatorias}.`);
+    if (deLibres > a.libresPoder) faltas.push(a.libresPoder ? tr("fanhunter.UI.SoloPuedesPasarLibrespoderDadosA", { libresPoder: a.libresPoder, libresPoder2: puntos(deLibres - a.libresPoder) }) : tr("fanhunter.UI.TePasasEnDelibresDeSuperpoderes", { deLibres: puntos(deLibres) }));
+    if (a.puntosPoder && poder < a.puntosPoder) faltas.push(tr("fanhunter.UI.TienesQueGastarPuntospoderPuntosDe", { puntosPoder: a.puntosPoder, poder: a.puntosPoder - poder }));
+    if (enObligatorias < a.minimo) faltas.push(tr("fanhunter.UI.AlMenosMinimoDadosVanA", { minimo: a.minimo, enObligatorias: a.minimo - enObligatorias }));
     const resto = total - gastados - deLibres;
-    if (resto) faltas.push(resto > 0 ? `${quedan(resto)} de habilidad.` : `Te has pasado en ${dados(-resto)} de habilidad.`);
+    if (resto) faltas.push(resto > 0 ? tr("fanhunter.UI.RestoDeHabilidad", { resto: quedan(resto) }) : tr("fanhunter.UI.TeHasPasadoEnRestoDe", { resto: dados(-resto) }));
   }
   const conas = e.conas.filter(c => !c.regalo).length, taras = e.taras.length;
-  if (conas > 3) faltas.push("Como mucho tres coñas.");
-  if (taras > 2) faltas.push("Como mucho dos taras.");
-  if (taras < conas - 1) faltas.push(`Cada coña a partir de la segunda pide una tara: falta${conas - 1 - taras > 1 ? "n" : ""} ${conas - 1 - taras}.`);
-  if (veces("duro-de-pelar") && e.taras.some(t => t.clave === "debilucho")) faltas.push("Duro de pelar y Debilucho son incompatibles.");
+  if (conas > 3) faltas.push(tr("fanhunter.UI.ComoMuchoTresConas"));
+  if (taras > 2) faltas.push(tr("fanhunter.UI.ComoMuchoDosTaras"));
+  if (taras < conas - 1) faltas.push(tr("fanhunter.UI.CadaConaAPartirDeLa", { p: conas - 1 - taras > 1 ? "n" : "", taras: conas - 1 - taras }));
+  if (veces("duro-de-pelar") && e.taras.some(t => t.clave === "debilucho")) faltas.push(tr("fanhunter.UI.DuroDePelarYDebiluchoSon"));
   return { faltas, suma, atributos, innatas, gastados, total, enObligatorias, deLibres, poder, bolsa, conas, taras };
 }
 

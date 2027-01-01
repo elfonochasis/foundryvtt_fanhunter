@@ -10,12 +10,13 @@ import { abrirPanel, abrirTienda, curarse, refrescarPanel } from "./module/mesa.
 import { crear } from "./module/creacion.mjs";
 import { MenuArte, alImportarActor, aplicarArte, buscarArte } from "./module/arte.mjs";
 import { registrarSoporte } from "./module/soporte.mjs";
+import { t as tr, D } from "./module/i18n.mjs";
 
-registrarSoporte({ id: ID, tipo: "system", titulo: "Fanhunter", repo: "https://github.com/elfonochasis/foundryvtt_fanhunter" });
+registrarSoporte({ id: ID, tipo: "system", titulo: D("fanhunter.UI.Fanhunter", "Fanhunter"), repo: "https://github.com/elfonochasis/foundryvtt_fanhunter" });
 
 /** Usa un objeto desde la barra de macros. */
 const usar = (actor, item, ev = globalThis.event ?? {}) => {
-  if (!actor || !item) return avisar("Ese narizón ya no tiene eso.");
+  if (!actor || !item) return avisar(tr("fanhunter.UI.EseNarizonYaNoTieneEso"));
   if (item.type === "arma") return atacar(actor, item, { rapido: ev?.shiftKey });
   if (item.type === "superpoder") return usarPoder(actor, item, ev ?? {});
   if (item.type === "cona" || item.type === "tara") return usarRasgo(actor, item, ev ?? {});
@@ -23,7 +24,7 @@ const usar = (actor, item, ev = globalThis.event ?? {}) => {
 };
 
 Hooks.once("init", () => {
-  const conMio = fn => (...args) => { const a = miNarizon(); return a ? fn(a, ...args) : avisar("Selecciona un token o asigna un narizón a tu usuario."); };
+  const conMio = fn => (...args) => { const a = miNarizon(); return a ? fn(a, ...args) : avisar(tr("fanhunter.UI.SeleccionaUnTokenOAsignaUn")); };
   game.fanhunter = {
     chequeo: conMio(chequeo), canguelo: conMio(canguelo), atacar: conMio(atacar), recargar: conMio(recargar), curarse: conMio(curarse), tienda: () => abrirTienda(), panel: abrirPanel, crear: conMio(crear),
     usar: async uuid => { const i = await fromUuid(uuid); return usar(i?.actor, i); },
@@ -45,29 +46,29 @@ Hooks.once("init", () => {
   CONFIG.specialStatusEffects.DEFEATED = "muerto";
 
   const { DocumentSheetConfig } = foundry.applications.apps, hoja = (doc, clase, types, label) => DocumentSheetConfig.registerSheet(doc, ID, clase, { types, makeDefault: true, label });
-  hoja(Actor, HojaNarizon, ["narizon"], "Fanhunter: narizón");
-  hoja(Actor, HojaPersonajillo, ["personajillo"], "Fanhunter: personajillo");
-  hoja(Actor, HojaVehiculo, ["vehiculo"], "Fanhunter: vehículo");
-  hoja(Item, HojaObjeto, Object.keys(ITEMS), "Fanhunter: ficha");
+  hoja(Actor, HojaNarizon, ["narizon"], tr("fanhunter.UI.FanhunterNarizon"));
+  hoja(Actor, HojaPersonajillo, ["personajillo"], tr("fanhunter.UI.FanhunterPersonajillo"));
+  hoja(Actor, HojaVehiculo, ["vehiculo"], tr("fanhunter.UI.FanhunterVehiculo"));
+  hoja(Item, HojaObjeto, Object.keys(ITEMS), tr("fanhunter.UI.FanhunterFicha"));
 
   const mundo = (k, type, d, name, hint, x = {}) => game.settings.register(ID, k, { scope: "world", config: !!name, type, default: d, name, hint, ...x });
-  mundo("sinHabilidad", String, "sensata", "Chequeos sin la habilidad necesaria", "Pág. 79. Qué pasa cuando no se tiene la habilidad que pide el Animador.", { choices: { perriflauter: "Perriflauter: se usa el atributo", sensata: "Sensata: una habilidad parecida con −1d, o el atributo con −2d", joperra: "Joperra: fallo automático" } });
-  mundo("modoMuerte", String, "epico", "La muerte en Fanhunter", "Pág. 100. En Chorra-pulp los narizones quedan en coma en vez de morir.", { choices: { hostia: "Mundo-hostia", epico: "Epico-decadente", chorra: "Chorra-pulp" } });
-  mundo("criticos", Boolean, true, "Críticos y pifias", "Pág. 80. Los mindundis no sacan críticos, pero sí pifias.");
-  mundo("heridasTochas", Boolean, false, "Regla opcional: Heridas tochas", "Pág. 104. −1d a todo con menos de la mitad de las pupas.");
-  mundo("desangrarse", Boolean, false, "Regla opcional: Desangrarse", "Pág. 104. Los Machacados pierden 1d de pupas por asalto hasta que salga un 1.");
-  mundo("talentoPotra", Boolean, false, "Regla opcional: Talentos y potra", "Pág. 43. Un punto de potra más al empezar cada aventura por cada 2 dados en Talento.");
-  mundo("pastaFija", Boolean, false, "Regla opcional: Pasta fija", "Pág. 33. 10.000 MD iniciales en lugar del chequeo de Carisma.");
-  mundo("distancias", Boolean, true, "Medir distancias en el mapa", "Desactívalo para la «distancia John Woo» (pág. 89): todos los disparos a alcance corto.");
-  mundo("contarMunicion", Boolean, true, "Contar munición", "Los cargadores se vacían y hay que recargar.");
+  mundo("sinHabilidad", String, "sensata", tr("fanhunter.UI.ChequeosSinLaHabilidadNecesaria"), tr("fanhunter.UI.Pag79QuePasaCuandoNo"), { choices: { perriflauter: tr("fanhunter.UI.PerriflauterSeUsaElAtributo"), sensata: tr("fanhunter.UI.SensataUnaHabilidadParecidaCon1d"), joperra: tr("fanhunter.UI.JoperraFalloAutomatico") } });
+  mundo("modoMuerte", String, "epico", tr("fanhunter.UI.LaMuerteEnFanhunter"), tr("fanhunter.UI.Pag100EnChorraPulpLos"), { choices: { hostia: "Mundo-hostia", epico: "Epico-decadente", chorra: "Chorra-pulp" } });
+  mundo("criticos", Boolean, true, tr("fanhunter.UI.CriticosYPifias"), tr("fanhunter.UI.Pag80LosMindundisNoSacan"));
+  mundo("heridasTochas", Boolean, false, tr("fanhunter.UI.ReglaOpcionalHeridasTochas"), tr("fanhunter.UI.Pag1041dATodoCon"));
+  mundo("desangrarse", Boolean, false, tr("fanhunter.UI.ReglaOpcionalDesangrarse"), tr("fanhunter.UI.Pag104LosMachacadosPierden1d"));
+  mundo("talentoPotra", Boolean, false, tr("fanhunter.UI.ReglaOpcionalTalentosYPotra"), tr("fanhunter.UI.Pag43UnPuntoDePotra"));
+  mundo("pastaFija", Boolean, false, tr("fanhunter.UI.ReglaOpcionalPastaFija"), tr("fanhunter.UI.Pag3310000MdIniciales"));
+  mundo("distancias", Boolean, true, tr("fanhunter.UI.MedirDistanciasEnElMapa"), tr("fanhunter.UI.DesactivaloParaLaDistanciaJohnWoo"));
+  mundo("contarMunicion", Boolean, true, tr("fanhunter.UI.ContarMunicion"), tr("fanhunter.UI.LosCargadoresSeVacianYHay"));
   mundo("arte", Object, {}, "", "", { onChange: aplicarArte });
   const cliente = (k, type, d, name, hint) => game.settings.register(ID, k, { scope: "client", config: !!name, type, default: d, name, hint });
-  cliente("avisoTurno", Boolean, true, "Avisarme cuando me toque", "Muestra un aviso al empezar tu turno en el combate.");
+  cliente("avisoTurno", Boolean, true, tr("fanhunter.UI.AvisarmeCuandoMeToque"), tr("fanhunter.UI.MuestraUnAvisoAlEmpezarTu"));
   cliente("ultimaDificultad", Number, 10);
-  game.settings.registerMenu(ID, "menuArte", { name: "Ilustraciones del manual", label: "Importar desde tu PDF", hint: "Recorta el logotipo, los retratos y los fondos de tu propio PDF de Fanhunter (3.ª edición). Se guardan en tu carpeta de datos y sirven para todos tus mundos.", icon: "fa-solid fa-image", type: MenuArte, restricted: true });
+  game.settings.registerMenu(ID, "menuArte", { name: tr("fanhunter.UI.IlustracionesDelManual"), label: tr("fanhunter.UI.ImportarDesdeTuPdf"), hint: tr("fanhunter.UI.RecortaElLogotipoLosRetratosY"), icon: "fa-solid fa-image", type: MenuArte, restricted: true });
 
-  game.keybindings.register(ID, "ficha", { name: "Abrir mi narizón", editable: [{ key: "KeyN", modifiers: ["Shift"] }], onDown: () => { miNarizon()?.sheet.render({ force: true }); return true; } });
-  game.keybindings.register(ID, "panel", { name: "Panel del Animador", editable: [{ key: "KeyM", modifiers: ["Shift"] }], restricted: true, onDown: () => { abrirPanel(); return true; } });
+  game.keybindings.register(ID, "ficha", { name: tr("fanhunter.UI.AbrirMiNarizon"), editable: [{ key: "KeyN", modifiers: ["Shift"] }], onDown: () => { miNarizon()?.sheet.render({ force: true }); return true; } });
+  game.keybindings.register(ID, "panel", { name: tr("fanhunter.UI.PanelDelAnimador"), editable: [{ key: "KeyM", modifiers: ["Shift"] }], restricted: true, onDown: () => { abrirPanel(); return true; } });
 
   Handlebars.registerHelper("fhLista", (...a) => a.slice(0, -1));
   Handlebars.registerHelper("fhPar", t => { const [a, b, c] = t.split(":"); return { a, b, c }; });
@@ -75,7 +76,7 @@ Hooks.once("init", () => {
   Handlebars.registerHelper("fhDesvio", n => DESVIOS[n]);
   Handlebars.registerHelper("fhTexto", String);
   Handlebars.registerHelper("fhMas", n => (n > 0 ? `+${n}` : String(n).replace("-", "−")));
-  Handlebars.registerHelper("fhTooltip", (html, pag) => `${html ?? ""}${pag ? `<p>Manual, pág. ${pag}.</p>` : ""}`);
+  Handlebars.registerHelper("fhTooltip", (html, pag) => `${html ?? ""}${pag ? `<p>${tr("fanhunter.UI.ManualPagPag", { pag })}</p>` : ""}`);
   return foundry.applications.handlebars.loadTemplates(["mods", "dados"].map(t => `${RUTA}/templates/parte-${t}.hbs`));
 });
 
@@ -103,6 +104,6 @@ Hooks.on("hotbarDrop", (_barra, d, hueco) => {
 Hooks.on("getSceneControlButtons", controles => {
   const t = controles.tokens?.tools;
   if (!t) return;
-  t.fhTienda = { name: "fhTienda", title: "Panoja y equipo", icon: "fa-solid fa-cart-shopping", order: 91, button: true, visible: true, onChange: () => abrirTienda() };
-  if (game.user.isGM) t.fhPanel = { name: "fhPanel", title: "Panel del Animador", icon: "fa-solid fa-clapperboard", order: 90, button: true, visible: true, onChange: () => abrirPanel() };
+  t.fhTienda = { name: "fhTienda", title: tr("fanhunter.UI.PanojaYEquipo"), icon: "fa-solid fa-cart-shopping", order: 91, button: true, visible: true, onChange: () => abrirTienda() };
+  if (game.user.isGM) t.fhPanel = { name: "fhPanel", title: tr("fanhunter.UI.PanelDelAnimador"), icon: "fa-solid fa-clapperboard", order: 90, button: true, visible: true, onChange: () => abrirPanel() };
 });

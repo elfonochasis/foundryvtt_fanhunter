@@ -1,3 +1,4 @@
+import { t, registraDatos } from "./i18n.mjs";
 /** Datos fijos del juego. Los números entre paréntesis son páginas del manual. */
 export const ID = "fanhunter";
 export const RUTA = `systems/${ID}`;
@@ -39,7 +40,7 @@ export const HABILIDADES = {
 export const habilidadesDe = atributo => Object.entries(HABILIDADES).filter(([, h]) => h.atributo === atributo);
 
 export const DIFICULTADES = { 5: "Facilona", 10: "Normal", 15: "Chunga", 20: "Chunguísima", 30: "Absurda" };
-export const nombreDificultad = n => DIFICULTADES[n] ?? (n > 30 ? "Lo siguiente" : `Dificultad ${n}`);
+export const nombreDificultad = n => DIFICULTADES[n] ?? (n > 30 ? t("fanhunter.UI.LoSiguiente2") : t("fanhunter.UI.DificultadN", { n }));
 
 export const ACTIVACIONES = { innato: "Innato", activado: "Activado", concentrado: "Concentrado" };
 export const MEJORAS = { activacion: "Activación mejorada", alcance: "Alcance mejorado", blancos: "Blancos mejorados", duracion: "Duración mejorada", extension: "Extensión mejorada", potencia: "Potencia mejorada (+1d)" };
@@ -109,3 +110,5 @@ export const TOXINAS = {
 };
 export const MATERIALES = { 10: "Puerta de madera, barra de bar", 15: "Empalizada, tronco", 20: "Pared de ladrillo, saco terrero", 25: "Plancha fina de acero, puerta de coche", 30: "Cristal blindado, hormigón", 40: "Plancha gruesa de acero, muro de piedra" };
 export const DESVIOS = { 1: "se queda corto", 2: "se desvía a la derecha", 3: "se desvía a la derecha", 4: "se desvía a la izquierda", 5: "se desvía a la izquierda", 6: "se pasa de largo" };
+
+registraDatos({ ATRIBUTOS, HABILIDADES, DIFICULTADES, ACTIVACIONES, MEJORAS, PERIODOS, CLASES_ARMA, CATEGORIAS_ARMA, CATEGORIAS_ARMADURA, EQUIPO, ESPECIALES, MODS_COMBATE, ESTADOS, ACCIDENTES, TOXINAS, MATERIALES, DESVIOS });

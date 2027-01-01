@@ -3,6 +3,7 @@ import { ID, MATERIALES, MODS_COMBATE, icono } from "./config.mjs";
 import { alcance, alcanceLanzar, enChorrazo, enExplosion, mitad, proteccion, puntoDesviado, resultado } from "./reglas.mjs";
 import { fornido, lanzar, leerForm, modificadores, nombreEstado, perderConcentracion, preparar, sinHabilidad, chequeo, sumarDados } from "./chequeo.mjs";
 import { BOTONES, PETICIONES, VISTAS, actorDe, avisar, boton, crearTarjeta, datosDe, dialogo, esMio, mostrarDados, nota, pedir, pintar, repintar, tirarDados } from "./tarjetas.mjs";
+import { t as tr, registraDatos } from "./i18n.mjs";
 
 const ajuste = k => game.settings.get(ID, k);
 const PRUEBA = { cuerpo: "atributo:hostias", disparo: "atributo:tiros", arrojadiza: "habilidad:lanzar", artilleria: "habilidad:artilleria" };
@@ -33,18 +34,18 @@ export function extraDe(actor, arma) {
   const hab = arma.clase === "cuerpo" ? "maestria" : "precision", palabras = sinAcentos(`${arma.tipo} ${arma.nombre}`).split(/[^a-z]+/).filter(p => p.length > 3);
   return actor.system.especialidades.filter(e => e.hab === hab && e.dados > 0).map(e => {
     const t = sinAcentos(e.nombre);
-    return { id: e.id, nombre: `${hab === "maestria" ? "Maestría" : "Precisión"} (${e.nombre})`, dados: e.dados, casa: /todas|existentes/.test(t) || palabras.some(p => t.includes(p.replace(/e?s$/, ""))) };
+    return { id: e.id, nombre: `${hab === "maestria" ? tr("fanhunter.UI.Maestria") : tr("fanhunter.UI.Precision")} (${e.nombre})`, dados: e.dados, casa: /todas|existentes/.test(t) || palabras.some(p => t.includes(p.replace(/e?s$/, ""))) };
   }).sort((a, b) => b.casa - a.casa || b.dados - a.dados);
 }
 
 /* ---------- Diálogo ---------- */
 
 export async function atacar(actor, item, { rapido = false } = {}) {
-  if (!actor?.isOwner) return avisar("Ese narizón no es tuyo.");
+  if (!actor?.isOwner) return avisar(tr("fanhunter.UI.EseNarizonNoEsTuyo"));
   const arma = !item ? DESARMADO : item.type === "superpoder" ? perfilPoder(item) : perfil(item), cuerpo = arma.clase === "cuerpo", yo = tokenDe(actor);
   if (item?.type === "superpoder" && !item.activo) await item.update({ "system.activo": true });
-  if (actor.chaladura === "acarajotado" || actor.chaladura === "escagarrinado" || actor.chaladura === "catatonico") return avisar(`${actor.name} está ${nombreEstado(actor.chaladura)}: no puede hacer nada.`);
-  if (actor.statuses.has("sacrificada") && game.combat?.combatant?.actor === actor) avisar(`${actor.name} sacrificó su acción para defenderse: este asalto solo puede moverse.`);
+  if (actor.chaladura === "acarajotado" || actor.chaladura === "escagarrinado" || actor.chaladura === "catatonico") return avisar(tr("fanhunter.UI.NameEstaChaladuraNoPuedeHacer", { name: actor.name, chaladura: nombreEstado(actor.chaladura) }));
+  if (actor.statuses.has("sacrificada") && game.combat?.combatant?.actor === actor) avisar(tr("fanhunter.UI.NameSacrificoSuAccionParaDefenderse", { name: actor.name }));
 
   const blancos = [...(game.user.targets ?? [])].filter(t => t.actor && t.actor !== actor).map(t => ({ token: t, uuid: t.document?.uuid ?? t.actor.uuid, actor: t.actor, distancia: yo && !cuerpo && canvas?.ready ? Math.round(metros(yo.center, t.center)) : null }));
   let bandas = arma.improvisada ? alcanceLanzar(actor.atributo("musculos"), actor.system.habilidades.lanzar) : arma.alcance;
@@ -57,8 +58,8 @@ export async function atacar(actor, item, { rapido = false } = {}) {
   const mods = modificadores(actor, r, { uso: cuerpo ? "cuerpo" : "disparo" });
   const pon = (id, nombre, dados, x = {}) => mods.push({ id, nombre, dados, fijo: true, marcado: true, ...x });
   if (tk) for (const id of ["marciales", "furia", "concentrado"]) { const i = mods.findIndex(m => m.id === id && (m.dados > 0 || id === "concentrado")); if (i >= 0) mods.splice(i, 1); }
-  if (arma.esp.trasto && !fornido(actor)) pon("trasto", `${arma.nombre} es un trasto`, -1);
-  if (actor.poderActivo("invisibilidad")) pon("invisible", "Eres invisible", 2, { fijo: false });
+  if (arma.esp.trasto && !fornido(actor)) pon("trasto", tr("fanhunter.UI.NombreEsUnTrasto", { nombre: arma.nombre }), -1);
+  if (actor.poderActivo("invisibilidad")) pon("invisible", tr("fanhunter.UI.EresInvisible"), 2, { fijo: false });
   const o = blancos[0]?.actor;
   if (o?.poderActivo?.("invisibilidad")) pon("noseve", `${o.name} es invisible`, -2, { fijo: false });
   const mov = o?.poderActivo?.("supermovimiento");
@@ -68,15 +69,15 @@ export async function atacar(actor, item, { rapido = false } = {}) {
   const extras = arma.poder ? [] : extraDe(actor, arma), dosArmas = arma.esp.dosPorUna && actor.items.filter(i => i.type === "arma" && i.system.especiales.dosPorUna).length > 1;
   const municion = arma.cargador.max > 0;
   const modos = [
-    ...(arma.esp.tormenta ? [{ id: "tormenta", nombre: "Tormenta de balas: 4 disparos, −1d a todos" }] : [{ id: "uno", nombre: cuerpo ? "Un golpe" : "Un disparo" }]),
-    ...(arma.rafaga && !arma.esp.tormenta ? [{ id: "rafaga", nombre: arma.esp.ratata ? "Ráfaga: 2 disparos, −1d al segundo" : "Ráfaga: 2 disparos, −1d a ambos" }] : []),
-    ...(dosArmas ? [{ id: "dos", nombre: "Dos por una: disparas con ambas, −1d a ambos" }] : []),
-    ...(arma.esp.barrido ? [{ id: "barrido", nombre: "Barrido: un ataque a cada blanco, −1d" }] : []),
-    ...(arma.esp.zurriagazo ? [{ id: "zurriagazo", nombre: "Zurriagazo: gasta 2 y +2d de daño" }] : [])
+    ...(arma.esp.tormenta ? [{ id: "tormenta", nombre: tr("fanhunter.UI.TormentaDeBalas4Disparos1d") }] : [{ id: "uno", nombre: cuerpo ? tr("fanhunter.UI.UnGolpe") : tr("fanhunter.UI.UnDisparo") }]),
+    ...(arma.rafaga && !arma.esp.tormenta ? [{ id: "rafaga", nombre: arma.esp.ratata ? tr("fanhunter.UI.Rafaga2Disparos1dAlSegundo") : tr("fanhunter.UI.Rafaga2Disparos1dAAmbos") }] : []),
+    ...(dosArmas ? [{ id: "dos", nombre: tr("fanhunter.UI.DosPorUnaDisparasConAmbas") }] : []),
+    ...(arma.esp.barrido ? [{ id: "barrido", nombre: tr("fanhunter.UI.BarridoUnAtaqueACadaBlanco") }] : []),
+    ...(arma.esp.zurriagazo ? [{ id: "zurriagazo", nombre: tr("fanhunter.UI.ZurriagazoGasta2Y2dDe") }] : [])
   ];
   const el = { modo: modos[0].id, mods: mods.filter(m => m.marcado).map(m => m.id), extra: 0, auto: false, banda: medida.banda, parada: 8, precision: extras.find(e => e.casa)?.id ?? "", babia: false, combinada: false, punteria: apuntado };
   let e = el;
-  if (rapido && medida.banda === "imposible") return avisar(`${blancos[0].actor.name} está a ${blancos[0].distancia} m: fuera del alcance de ${arma.nombre}.`);
+  if (rapido && medida.banda === "imposible") return avisar(tr("fanhunter.UI.NameEstaADistanciaMFuera", { name: blancos[0].actor.name, distancia: blancos[0].distancia, nombre: arma.nombre }));
   if (!rapido) {
     const content = await pintar("dialogo-ataque", {
       arma, cuerpo, r, mods: mods.filter(m => !m.escena), escena: mods.filter(m => m.escena), modos, extras, el, municion, blancos: blancos.map(b => ({ nombre: b.actor.name, img: b.token.document?.texture?.src ?? b.actor.img, parada: b.actor.system.parada ?? 0, distancia: b.distancia, vehiculo: !b.actor.esPersonaje })),
@@ -84,12 +85,12 @@ export async function atacar(actor, item, { rapido = false } = {}) {
     });
     e = await dialogo(`${actor.name}: ${arma.nombre}`, content, [
       ...(cuerpo ? [] : [boton("apuntar", `Apuntar${apuntado ? ` (llevas ${apuntado})` : ""}`, "fa-crosshairs", () => "apuntar")]),
-      boton("atacar", cuerpo ? "¡Tortazo!" : "¡Fuego!", cuerpo ? "fa-hand-fist" : "fa-burst", (_e, b) => leerAtaque(b.form), { default: true })
+      boton("atacar", cuerpo ? tr("fanhunter.UI.Tortazo") : tr("fanhunter.UI.Fuego"), cuerpo ? "fa-hand-fist" : "fa-burst", (_e, b) => leerAtaque(b.form), { default: true })
     ], { icon: "fa-solid fa-burst", ancho: 540, render: (_e, d) => contar((d.element ?? d).querySelector("form"), mods, r.dados, arma, apuntado) });
     if (!e) return;
     if (e === "apuntar") {
       const n = await actor.apuntar(blancos[0]?.uuid ?? "nadie");
-      return nota("Apuntando", `${actor.name} apunta${blancos[0] ? ` a ${blancos[0].actor.name}` : ""} con ${arma.nombre}: +${n}d para impactar y +${n}d de daño en su próximo disparo.`, { actor });
+      return nota("Apuntando", tr("fanhunter.UI.NameApuntaPConNombreN", { name: actor.name, p: blancos[0] ? ` a ${blancos[0].actor.name}` : "", nombre: arma.nombre, n, n2: n }), { actor });
     }
   }
   return resolver(actor, arma, item, { ...e, punteria: apuntado }, { mods, base: r, blancos, bandas });
@@ -103,7 +104,7 @@ function contar(form, mods, base, arma, apuntado) {
     const el = leerAtaque(form), n = disparos(arma, el)[0];
     let t = base + el.extra + n.pena + apuntado + mods.filter(m => el.mods.includes(m.id)).reduce((s, m) => s + m.dados, 0);
     if (arma.esp.imprecisa) t = Math.min(2, t);
-    form.querySelector("[data-dados]").textContent = t > 0 ? `${t}d` : "0d: fallo automático";
+    form.querySelector("[data-dados]").textContent = t > 0 ? `${t}d` : tr("fanhunter.UI.N0dFalloAutomatico");
   };
   form.addEventListener("change", ver);
   for (const b of form.querySelectorAll("[data-paso]")) b.addEventListener("click", () => { const i = form.elements.extra; i.value = Math.max(-9, Math.min(9, Number(i.value) + Number(b.dataset.paso))); ver(); });
@@ -129,45 +130,45 @@ async function resolver(actor, arma, item, e, { mods, base, blancos, bandas }) {
       const queda = item.system.cargador.value, minimo = gasto - (e.precision ? 1 : 0);
       if (e.modo === "dos") { // Un proyectil de cada arma.
         const otra = actor.items.find(i => i !== item && i.type === "arma" && i.system.especiales.dosPorUna && i.system.cargador.value > 0);
-        if (!queda || !otra) return avisar("Las dos armas necesitan balas.");
+        if (!queda || !otra) return avisar(tr("fanhunter.UI.LasDosArmasNecesitanBalas"));
         await otra.update({ "system.cargador.value": otra.system.cargador.value - 1 });
         await item.update({ "system.cargador.value": queda - 1 });
       } else {
-        if (queda < minimo) return avisar(`${arma.nombre}: ${queda ? `solo quedan ${queda} proyectiles` : "cargador vacío"}. Recarga desde la ficha.`);
+        if (queda < minimo) return avisar(tr("fanhunter.UI.NombrePRecargaDesdeLaFicha", { nombre: arma.nombre, p: queda ? `solo quedan ${queda} proyectiles` : tr("fanhunter.UI.CargadorVacio") }));
         if (queda < gasto) e.precision = "";
         await item.update({ "system.cargador.value": queda - Math.min(queda, gasto) });
       }
     } else if (arma.clase === "arrojadiza" && !arma.improvisada) {
-      if (item.system.cantidad < salvas.length) return avisar(`No te quedan suficientes: ${arma.nombre}.`);
+      if (item.system.cantidad < salvas.length) return avisar(tr("fanhunter.UI.NoTeQuedanSuficientesNombre", { nombre: arma.nombre }));
       if (item.system.cantidad < gasto + (e.precision ? 1 : 0)) e.precision = "";
       await item.update({ "system.cantidad": item.system.cantidad - salvas.length - (e.precision ? 1 : 0) });
     } else if (arma.clase === "disparo") {
       const carcaj = actor.items.find(i => i.type === "municion" && arma.tipo.split(" ").includes(i.system.arma) && i.system.unidades > 0);
-      if (!carcaj && actor.type === "narizon") return avisar("No te quedan proyectiles.");
+      if (!carcaj && actor.type === "narizon") return avisar(tr("fanhunter.UI.NoTeQuedanProyectiles"));
       if (carcaj) { arma.cargada = carcaj.system.tipo; await carcaj.update({ "system.unidades": Math.max(0, carcaj.system.unidades - gasto) }); }
     }
   }
   const puestos = mods.filter(m => e.mods.includes(m.id));
-  if (e.extra) puestos.push({ nombre: e.extra > 0 ? "Bonificación" : "Penalización", dados: e.extra });
+  if (e.extra) puestos.push({ nombre: e.extra > 0 ? tr("fanhunter.UI.Bonificacion") : tr("fanhunter.UI.Penalizacion"), dados: e.extra });
   const odio = puestos.filter(m => m.id?.startsWith("odio")).reduce((s, m) => Math.max(s, m.dados), 0);
   const dano = [];
   if (cuerpo && !arma.telekinesis && !arma.toque) {
-    if (actor.tiene("artes-marciales")) dano.push(["Artes marciales", 1]);
-    if (actor.statuses.has("berserker")) dano.push(["Furia berserker", 2]);
+    if (actor.tiene("artes-marciales")) dano.push([tr("fanhunter.UI.ArtesMarciales"), 1]);
+    if (actor.statuses.has("berserker")) dano.push([tr("fanhunter.UI.FuriaBerserker"), 2]);
   }
-  if (e.babia) dano.push(["Asesino nato", 2]);
-  if (odio) dano.push(["Odio loco", odio]);
+  if (e.babia) dano.push([tr("fanhunter.UI.AsesinoNato"), 2]);
+  if (odio) dano.push([tr("fanhunter.UI.OdioLoco"), odio]);
   if (e.modo === "zurriagazo") dano.push(["Zurriagazo", 2]);
-  if (["kabum", "ambas"].includes(arma.cargada)) dano.push(["Munición kabum", 1]);
-  const lista = salvas.map((s, i) => ({ r: base, mods: [...puestos, ...(s.pena ? [{ nombre: salvas.length > 1 ? "Ráfaga o barrido" : "Acción combinada", dados: s.pena }] : []), ...(i === 0 && e.punteria ? [{ nombre: "Has apuntado", dados: e.punteria }] : [])], blanco: e.modo === "barrido" ? blancos[i] : blancos[i % (blancos.length || 1)], apunta: i === 0 ? e.punteria : 0, titulo: salvas.length > 1 ? `${i + 1} de ${salvas.length}` : "" }));
+  if (["kabum", "ambas"].includes(arma.cargada)) dano.push([tr("fanhunter.UI.MunicionKabum"), 1]);
+  const lista = salvas.map((s, i) => ({ r: base, mods: [...puestos, ...(s.pena ? [{ nombre: salvas.length > 1 ? tr("fanhunter.UI.RafagaOBarrido") : tr("fanhunter.UI.AccionCombinada"), dados: s.pena }] : []), ...(i === 0 && e.punteria ? [{ nombre: tr("fanhunter.UI.HasApuntado"), dados: e.punteria }] : [])], blanco: e.modo === "barrido" ? blancos[i] : blancos[i % (blancos.length || 1)], apunta: i === 0 ? e.punteria : 0, titulo: salvas.length > 1 ? tr("fanhunter.UI.PDeLength", { p: i + 1, length: salvas.length }) : "" }));
   if (e.precision) {
     const x = actor.reserva(`especialidad:${e.precision}`);
-    if (x) lista.push({ r: x, mods: puestos, blanco: blancos[0], apunta: 0, titulo: "Ataque extra" }); // Aparte: ni ráfaga ni combinada (93).
+    if (x) lista.push({ r: x, mods: puestos, blanco: blancos[0], apunta: 0, titulo: tr("fanhunter.UI.AtaqueExtra") }); // Aparte: ni ráfaga ni combinada (93).
   }
   if (cuerpo && actor.type !== "vehiculo") await actor.update({ "system.haAtacado": true });
   if (!cuerpo && actor.system.punteria.asaltos) await actor.apuntar(null);
   const salida = [];
-  for (const a of lista) salida.push(await unAtaque(actor, arma, { ...a, el: e, dano: a.apunta ? [...dano, ["Has apuntado", a.apunta]] : dano, bandas }));
+  for (const a of lista) salida.push(await unAtaque(actor, arma, { ...a, el: e, dano: a.apunta ? [...dano, [tr("fanhunter.UI.HasApuntado"), a.apunta]] : dano, bandas }));
   return salida;
 }
 
@@ -202,7 +203,7 @@ function reservaDano(d) {
   const a = actorDe(d.uuid), arma = d.arma, l = [...d.bono];
   let base = arma.dados;
   if (arma.musculos) { const m = a.atributo("musculos"), f = arma.esp.finura ? Math.max(m, a.atributo("reflejos")) : m; base += f; }
-  if (golpe(d).critico) l.push(["Crítico", 2]);
+  if (golpe(d).critico) l.push([tr("fanhunter.UI.Critico2"), 2]);
   const o = d.objetivos.length === 1 ? actorDe(d.objetivos[0].uuid) : null;
   if (arma.esp.revientatripas && o && !o.armadura && !d.objetivos[0].cobertura && !d.mods.some(m => m.nombre === MODS_COMBATE.cobertura[0])) l.push(["Revientatripas", 2]);
   return { dados: Math.max(0, base + l.reduce((s, x) => s + x[1], 0)), lista: l };
@@ -225,7 +226,7 @@ VISTAS.ataque = d => {
   const r = golpe(d), rd = d.dano || d.peligro ? null : reservaDano(d);
   return {
     ...d, ...r, autogol: autogol(d), cuerpo: d.arma?.clase === "cuerpo", reservaDano: rd?.dados, bonoDano: rd?.lista.map(([n, x]) => `${n} +${x}d`).join(", "), mods: d.mods.map(m => ({ ...m, signo: m.dados > 0 ? `+${m.dados}d` : `−${-m.dados}d` })),
-    impacta: r.exito || !!d.desvio, grito: d.peligro ? "" : r.critico ? "¡Crítico!" : r.pifia ? "¡Pifia!" : r.exito ? "¡Impacto!" : "Al aire", zona: d.area ? (d.area.tipo === "explosion" ? `Explosión de ${d.area.valor} m` : `Chorrazo de ${d.area.valor} m de ancho`) : "",
+    impacta: r.exito || !!d.desvio, grito: d.peligro ? "" : r.critico ? tr("fanhunter.UI.Critico") : r.pifia ? tr("fanhunter.UI.Pifia") : r.exito ? tr("fanhunter.UI.Impacto") : tr("fanhunter.UI.AlAire"), zona: d.area ? (d.area.tipo === "explosion" ? tr("fanhunter.UI.ExplosionDeValorM", { valor: d.area.valor }) : tr("fanhunter.UI.ChorrazoDeValorMDeAncho", { valor: d.area.valor })) : "",
     objetivos: d.objetivos.map((o, i) => ({ ...o, i, evitado: evitado(d, o), neto: neto(d, o), campo: !d.directo && actorDe(o.uuid)?.poderActivo?.("campo-de-fuerza")?.valor * 5 || 0, resistencias: actorDe(o.uuid)?.esPersonaje ? actorDe(o.uuid).de("superpoder").filter(p => p.system.clave === "resistencia").map(p => ({ id: p.id, nombre: p.titulo })) : [], absorbe: !!actorDe(o.uuid)?.poder?.("absorcion") })),
     materiales: MATERIALES
   };
@@ -236,19 +237,19 @@ VISTAS.ataque = d => {
 /** Aplica el daño a un blanco. Corre en el cliente del Animador y se calcula aquí, no con lo que diga quien lo pide. */
 PETICIONES.dano = async ({ id, uuid }, usuario) => {
   const m = game.messages.get(id);
-  if (m?.flags[ID]?.tipo !== "ataque") throw new Error("Esa tarjeta ya no existe.");
-  if (usuario && !usuario.isGM && m.author !== usuario && !actorDe(m.flags[ID].datos.uuid)?.testUserPermission(usuario, "OWNER")) throw new Error("Ese ataque no es tuyo.");
+  if (m?.flags[ID]?.tipo !== "ataque") throw new Error(tr("fanhunter.UI.EsaTarjetaYaNoExiste"));
+  if (usuario && !usuario.isGM && m.author !== usuario && !actorDe(m.flags[ID].datos.uuid)?.testUserPermission(usuario, "OWNER")) throw new Error(tr("fanhunter.UI.EseAtaqueNoEsTuyo"));
   const d = datosDe(m), o = d.objetivos.find(o => o.uuid === uuid), a = o && actorDe(uuid);
-  if (!a || !d.dano || o.aplicado) throw new Error("Ese daño ya no se puede aplicar.");
-  if (evitado(d, o)) throw new Error(`${o.nombre} ha evitado el ataque.`);
+  if (!a || !d.dano || o.aplicado) throw new Error(tr("fanhunter.UI.EseDanoYaNoSePuede"));
+  if (evitado(d, o)) throw new Error(tr("fanhunter.UI.NombreHaEvitadoElAtaque", { nombre: o.nombre }));
   const campo = !d.directo && a.poderActivo?.("campo-de-fuerza");
   let n = neto(d, o).n, extra = "";
   if (campo) {
-    if (d.dano.total <= campo.valor * 5) { n = 0; extra = "Lo para el campo de fuerza."; }
-    else { extra = "Supera el campo de fuerza: a ver si aguanta."; await chequeo(a, `poder:${campo.id}`, { rapido: true, dificultad: d.dano.total, fija: true, motivo: "Aguantar el campo de fuerza", despues: { tipo: "campo", poder: campo.id, dano: n } }); n = 0; }
+    if (d.dano.total <= campo.valor * 5) { n = 0; extra = tr("fanhunter.UI.LoParaElCampoDeFuerza"); }
+    else { extra = tr("fanhunter.UI.SuperaElCampoDeFuerzaA"); await chequeo(a, `poder:${campo.id}`, { rapido: true, dificultad: d.dano.total, fija: true, motivo: tr("fanhunter.UI.AguantarElCampoDeFuerza"), despues: { tipo: "campo", poder: campo.id, dano: n } }); n = 0; }
   }
   if (n) await a.herir(n, { motivo: "ataque" });
-  if (!d.directo && d.arma.esp.incendiaria && a.esPersonaje && !campo) { await a.poner("enllamas"); extra = "¡Arde!"; }
+  if (!d.directo && d.arma.esp.incendiaria && a.esPersonaje && !campo) { await a.poner("enllamas"); extra = tr("fanhunter.UI.Arde"); }
   o.aplicado = { n, extra };
   await repintar(m, { objetivos: d.objetivos });
 };
@@ -264,10 +265,10 @@ export async function danoSuelto(titulo, { total, dados = [], roll = null, objet
 
 async function defender(m, d, uuid, ev) {
   const a = actorDe(uuid), o = d.objetivos.find(o => o.uuid === uuid), en = game.combat?.started && game.combat.combatants.some(c => c.actor === a);
-  if (a.chaladura === "acarajotado" || a.chaladura === "escagarrinado" || a.chaladura === "catatonico" || a.statuses.has("inconsciente")) return avisar(`${a.name} no está para defenderse.`);
+  if (a.chaladura === "acarajotado" || a.chaladura === "escagarrinado" || a.chaladura === "catatonico" || a.statuses.has("inconsciente")) return avisar(tr("fanhunter.UI.NameNoEstaParaDefenderse", { name: a.name }));
   const total = a.statuses.has("defensaTotal");
-  if (en && !total && a.statuses.has("sacrificada")) return avisar(`${a.name} ya ha sacrificado su siguiente acción: no puede evitar este ataque.`);
-  const prep = await preparar(a, "habilidad:defensa", { uso: "defensa", fija: true, dificultad: d.total, rapido: ev.shiftKey, titulo: `${a.name} se defiende`, motivo: total ? "Centrado en defenderse" : en ? "Sacrifica su siguiente acción" : "" });
+  if (en && !total && a.statuses.has("sacrificada")) return avisar(tr("fanhunter.UI.NameYaHaSacrificadoSuSiguiente", { name: a.name }));
+  const prep = await preparar(a, "habilidad:defensa", { uso: "defensa", fija: true, dificultad: d.total, rapido: ev.shiftKey, titulo: tr("fanhunter.UI.NameSeDefiende", { name: a.name }), motivo: total ? tr("fanhunter.UI.CentradoEnDefenderse") : en ? tr("fanhunter.UI.SacrificaSuSiguienteAccion") : "" });
   if (!prep) return;
   const t = await lanzar(prep);
   await mostrarDados(t.roll);
@@ -279,7 +280,7 @@ Object.assign(BOTONES, {
   potraAtaque: {
     puede: d => !d.peligro && !d.dano && !d.sinPotra && !d.auto && !d.desvio && esMio(d.uuid) && (actorDe(d.uuid)?.potraDisponible ?? 0) > 0,
     async hacer(m, d) {
-      if (!(await actorDe(d.uuid).gastarPotra())) return avisar("No te queda potra.");
+      if (!(await actorDe(d.uuid).gastarPotra())) return avisar(tr("fanhunter.UI.NoTeQuedaPotra"));
       const t = await tirarDados(1);
       await mostrarDados(t.roll);
       await sumarDados(m, t);
@@ -290,7 +291,7 @@ Object.assign(BOTONES, {
     puede: (d, _m, { uuid }) => { const o = d.objetivos.find(o => o.uuid === uuid); return !!o?.defensa && !evitado(d, o) && !o.aplicado && esMio(uuid) && (actorDe(uuid)?.potraPara() ?? 0) > 0; },
     async hacer(m, d, { uuid }) {
       const o = d.objetivos.find(o => o.uuid === uuid);
-      if (!(await actorDe(uuid).gastarPotra())) return avisar("No te queda potra.");
+      if (!(await actorDe(uuid).gastarPotra())) return avisar(tr("fanhunter.UI.NoTeQuedaPotra"));
       const t = await tirarDados(1);
       await mostrarDados(t.roll);
       await pedir("defensa", { id: m.id, uuid, defensa: { total: o.defensa.total + t.total, dados: [...o.defensa.dados, ...t.dados], potra: o.defensa.potra + 1 } });
@@ -311,7 +312,7 @@ Object.assign(BOTONES, {
     puede: (d, m) => m.isOwner && (d.area || d.peligro || !d.objetivos.length),
     async hacer(m, d) {
       const t = [...(game.user.targets ?? []), ...(game.user.isGM ? canvas?.tokens?.controlled ?? [] : [])].filter(t => t.actor && !d.objetivos.some(o => o.uuid === t.document.uuid));
-      if (!t.length) return avisar("Marca antes los blancos en el mapa.");
+      if (!t.length) return avisar(tr("fanhunter.UI.MarcaAntesLosBlancosEnEl"));
       await repintar(m, { objetivos: [...d.objetivos, ...t.map(x => objetivo(x.document.uuid, x.actor))] });
     }
   },
@@ -337,7 +338,7 @@ Object.assign(BOTONES, {
   },
   /** Ojocuidao (133): fallo con todo unos. */
   autogol: { puede: (d, m) => m.isOwner && autogol(d) && !d.autogolHecho, async hacer(m, d) { const r = reservaDano(d), t = await tirarDados(r.dados, d.elite); await mostrarDados(t.roll); const a = actorDe(d.uuid); await repintar(m, { autogolHecho: true, dano: { total: t.total, dados: t.dados, reserva: r.dados }, bono: r.lista, objetivos: [objetivo(a.uuid, a, true)] }); } },
-  toque: { puede: (d, m) => m.isOwner && !!d.arma?.toque && golpe(d).exito && !d.dano, hacer(_m, d) { return chequeo(actorDe(d.uuid), `poder:${d.arma.toque}`, { rapido: true, competir: true, contra: "atributo:musculos", motivo: `${d.arma.nombre}: gana la competición para que funcione` }); } },
+  toque: { puede: (d, m) => m.isOwner && !!d.arma?.toque && golpe(d).exito && !d.dano, hacer(_m, d) { return chequeo(actorDe(d.uuid), `poder:${d.arma.toque}`, { rapido: true, competir: true, contra: "atributo:musculos", motivo: tr("fanhunter.UI.NombreGanaLaCompeticionParaQue", { nombre: d.arma.nombre }) }); } },
   cobertura: { puede: d => game.user.isGM && !d.directo, async hacer(m, d, { uuid, valor }) { d.objetivos.find(o => o.uuid === uuid).cobertura = Number(valor); await repintar(m, { objetivos: d.objetivos }); } },
   resiste: { puede: (d, m, { uuid }) => (game.user.isGM || m.isOwner) && !d.directo && !d.objetivos.find(o => o.uuid === uuid)?.aplicado, async hacer(m, d, { uuid, valor }) { d.objetivos.find(o => o.uuid === uuid).resiste = valor; await repintar(m, { objetivos: d.objetivos }); } },
   absorber: { puede: (d, _m, { uuid }) => !!d.dano && !d.objetivos.find(o => o.uuid === uuid)?.aplicado && esMio(uuid), hacer: (m, d, { uuid }) => absorber(m, d, uuid) }
@@ -346,18 +347,18 @@ Object.assign(BOTONES, {
 /** Absorción (47): competición contra la tirada de daño; si gana, sube un atributo 1d por cada 10 puntos. */
 async function absorber(m, d, uuid) {
   const a = actorDe(uuid), p = a.poder("absorcion"), { ATRIBUTOS } = await import("./config.mjs");
-  const k = await dialogo(p.titulo, `<p>Compite con ${p.valor}d contra los ${d.dano.total} puntos de daño. Si gana, no pierde pupas y sube 1d por cada 10 puntos este atributo:</p><label class="fh-campo"><span>Atributo</span><select name="k">${Object.entries(ATRIBUTOS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>`, [boton("ok", "Absorber", "fa-shield", (_e, b) => b.form.elements.k.value, { default: true })]);
+  const k = await dialogo(p.titulo, `<p>${tr("fanhunter.UI.CompiteConValorDContraLos", { valor: p.valor, total: d.dano.total })}</p><label class="fh-campo"><span>${tr("fanhunter.UI.Atributo")}</span><select name="k">${Object.entries(ATRIBUTOS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>`, [boton("ok", "Absorber", "fa-shield", (_e, b) => b.form.elements.k.value, { default: true })]);
   if (!k) return;
   const t = await tirarDados(p.valor);
   await mostrarDados(t.roll);
   const gana = t.total > d.dano.total, sube = gana ? Math.min(Math.floor(d.dano.total / 10), Math.max(0, a.system.atributos[k] * 2 - a.atributo(k))) : 0;
-  await nota(p.titulo, gana ? `Saca ${t.total} contra ${d.dano.total} y lo absorbe todo.${sube ? ` +${sube}d a ${ATRIBUTOS[k]} hasta el final de la escena.` : ""}` : `Saca ${t.total} contra ${d.dano.total}: se lo come.`, { actor: a });
-  if (sube) await a.createEmbeddedDocuments("Item", [{ name: `Absorción: +${sube}d a ${ATRIBUTOS[k]}`, type: "efecto", img: p.img, system: { ambito: `atributo:${k}`, dados: sube, duracion: "Hasta el final de la escena", escena: true } }]);
+  await nota(p.titulo, gana ? tr("fanhunter.UI.SacaTotalContraTotal2YLo", { total: t.total, total2: d.dano.total, p: sube ? tr("fanhunter.UI.SubeDAKHastaEl", { sube, k: ATRIBUTOS[k] }) : "" }) : tr("fanhunter.UI.SacaTotalContraTotal2SeLo", { total: t.total, total2: d.dano.total }), { actor: a });
+  if (sube) await a.createEmbeddedDocuments("Item", [{ name: tr("fanhunter.UI.AbsorcionSubeDAK", { sube, k: ATRIBUTOS[k] }), type: "efecto", img: p.img, system: { ambito: `atributo:${k}`, dados: sube, duracion: tr("fanhunter.UI.HastaElFinalDeLaEscena"), escena: true } }]);
   if (gana) await pedir("absorbido", { id: m.id, uuid });
 }
 PETICIONES.absorbido = async ({ id, uuid }, usuario) => {
   const m = game.messages.get(id), d = datosDe(m), o = d.objetivos.find(o => o.uuid === uuid);
-  if (!o || o.aplicado || (usuario && !usuario.isGM && !actorDe(uuid)?.testUserPermission(usuario, "OWNER"))) throw new Error("No se puede absorber.");
+  if (!o || o.aplicado || (usuario && !usuario.isGM && !actorDe(uuid)?.testUserPermission(usuario, "OWNER"))) throw new Error(tr("fanhunter.UI.NoSePuedeAbsorber"));
   o.aplicado = { n: 0, extra: "Absorbido." };
   await repintar(m, { objetivos: d.objetivos });
 };
@@ -367,11 +368,11 @@ PETICIONES.absorbido = async ({ id, uuid }, usuario) => {
 /** Cambiar el cargador es una acción completa (118). */
 export async function recargar(actor, item) {
   const s = item.system, tipos = s.tipo.split(" "), hay = actor.items.filter(i => i.type === "municion" && tipos.includes(i.system.arma) && i.system.unidades > 0);
-  if (s.cargador.value >= s.cargador.max) return avisar("El cargador ya está lleno.");
-  if (!hay.length) return avisar(`No llevas munición para ${item.name}. Pásate por la tienda.`);
+  if (s.cargador.value >= s.cargador.max) return avisar(tr("fanhunter.UI.ElCargadorYaEstaLleno"));
+  if (!hay.length) return avisar(tr("fanhunter.UI.NoLlevasMunicionParaNamePasate", { name: item.name }));
   let m = hay[0];
   if (hay.length > 1) {
-    const id = await dialogo("¿Con qué recargas?", `<label class="fh-campo"><span>Munición</span><select name="m">${hay.map(i => `<option value="${i.id}">${foundry.utils.escapeHTML(i.name)} (${i.system.unidades})</option>`).join("")}</select></label>`, [boton("ok", "Recargar", "fa-rotate", (_e, b) => b.form.elements.m.value, { default: true })]);
+    const id = await dialogo(tr("fanhunter.UI.ConQueRecargas"), `<label class="fh-campo"><span>${tr("fanhunter.UI.Municion")}</span><select name="m">${hay.map(i => `<option value="${i.id}">${foundry.utils.escapeHTML(i.name)} (${i.system.unidades})</option>`).join("")}</select></label>`, [boton("ok", "Recargar", "fa-rotate", (_e, b) => b.form.elements.m.value, { default: true })]);
     m = actor.items.get(id);
     if (!m) return;
   }
@@ -380,5 +381,7 @@ export async function recargar(actor, item) {
   if (antes && s.cargador.value) await antes.update({ "system.unidades": antes.system.unidades + s.cargador.value }); // Lo que quedaba vuelve a la mochila.
   await item.update({ "system.cargador.value": dentro + n, "system.cargada": m.system.tipo });
   await m.update({ "system.unidades": m.system.unidades - n });
-  return nota("¡Recargando!", `${actor.name} recarga ${item.name}: ${dentro + n} de ${s.cargador.max}. Gasta toda su acción.`, { actor });
+  return nota(tr("fanhunter.UI.Recargando"), tr("fanhunter.UI.NameRecargaName2NDeMax", { name: actor.name, name2: item.name, n: dentro + n, max: s.cargador.max }), { actor });
 }
+
+registraDatos({ DESARMADO });

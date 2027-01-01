@@ -1,3 +1,4 @@
+import "./i18n-simulado.mjs";
 // Las cuentas del manual, con sus propios ejemplos cuando los hay.
 import assert from "node:assert/strict";
 import { test } from "node:test";

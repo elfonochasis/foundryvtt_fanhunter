@@ -1,6 +1,1145 @@
 {
   "TYPES": {
-    "Actor": { "narizon": "Narizón", "personajillo": "Personajillo", "vehiculo": "Vehículo" },
-    "Item": { "arquetipo": "Arquetipo", "superpoder": "Superpoder", "cona": "Coña", "tara": "Tara", "arma": "Arma", "armadura": "Armadura", "municion": "Munición", "equipo": "Equipo", "efecto": "Efecto" }
+    "Actor": {
+      "narizon": "Narizón",
+      "personajillo": "Personajillo",
+      "vehiculo": "Vehículo"
+    },
+    "Item": {
+      "arquetipo": "Arquetipo",
+      "superpoder": "Superpoder",
+      "cona": "Coña",
+      "tara": "Tara",
+      "arma": "Arma",
+      "armadura": "Armadura",
+      "municion": "Munición",
+      "equipo": "Equipo",
+      "efecto": "Efecto"
+    }
+  },
+  "fanhunter": {
+    "UI": {
+      "Parada": "Parada",
+      "AlcanceBandaDificultad": "Alcance {banda}, dificultad",
+      "ReservaDSinTirarA4": "{reserva}d sin tirar, a 4 por dado.",
+      "SinDadosQueTirarFalloAutomatico": "Sin dados que tirar: fallo automático.",
+      "YPotraDePotra": "y {potra} de potra",
+      "OjocuidaoTodoUnosSeDaA": "¡Ojocuidao! Todo unos: se da a sí mismo.",
+      "ElDisparoFhdesvioMetrosMetros": "El disparo {fhDesvio} {metros} metros.",
+      "DeDano": "de daño",
+      "Directo": "directo",
+      "DefensaTotal": "Defensa {total}:",
+      "LoEvita": "lo evita",
+      "NoLlega": "no llega",
+      "PierdeNPupas": "Pierde {n} pupas.",
+      "NiUnRasguno": "Ni un rasguño.",
+      "PerderiaN": "Perdería {n}",
+      "LaProteccionParaQuita": "(la protección para {quita})",
+      "Defensa": "Defensa",
+      "Potra": "Potra",
+      "Absorber": "Absorber",
+      "Resistencia": "Resistencia",
+      "SinResistencia": "Sin Resistencia",
+      "Cobertura": "Cobertura",
+      "SinCobertura": "Sin cobertura",
+      "AplicarDano": "Aplicar daño",
+      "Gastar1DePotra": "Gastar 1 de potra",
+      "DondeCae": "¿Dónde cae?",
+      "CompetirContraSusMusculos": "Competir contra sus Músculos",
+      "BuscarAQuienPilla": "Buscar a quién pilla",
+      "AnadirBlancosMarcados": "Añadir blancos marcados",
+      "Darse": "Darse",
+      "TirarDanoReservadanoD": "Tirar daño: {reservaDano}d",
+      "AplicarATodos": "Aplicar a todos",
+      "AvanzaFallandoLoConsiguePeroAlgo": "Avanza fallando: lo consigue, pero algo malo tendrá.",
+      "EfectoExtraAEleccionDelAnimador": "Efecto extra a elección del Animador, o +2d en la próxima tirada.",
+      "ElAnimadorAnadeAlgunaPutadita": "El Animador añade alguna putadita.",
+      "FaltanFaltan": "(faltan {faltan})",
+      "RecuperarLaPotraPor5Peequis": "Recuperar la potra por 5 peequis",
+      "AceptarloAnuncio": "Aceptarlo: {anuncio}",
+      "DarPorBueno": "Dar por bueno",
+      "AvanzarFallando": "Avanzar fallando",
+      "Competicion": "Competición",
+      "PotraDePotra": ", {potra} de potra",
+      "Critico": "¡Crítico!",
+      "Gana": "¡Gana!",
+      "Pifia": "¡Pifia!",
+      "EmpateArribaNoGanaNadie": "Empate arriba: no gana nadie.",
+      "SeOponeContranombre": "Se opone {contraNombre}.",
+      "Oponerse": "Oponerse",
+      "Sumarse": "Sumarse",
+      "Tirar": "Tirar",
+      "Ordenes": "¡Órdenes!",
+      "NombreRepartePuntosDePotraTemporal": "{nombre} reparte {puntos} de potra temporal, 1 por narizón y asalto.",
+      "ParaMi": "Para mí",
+      "De20EnAtributos": "de 20 en atributos",
+      "DeTotalEnHabilidades": "de {total} en habilidades",
+      "DelibresASuperpoderes": ", {deLibres} a superpoderes",
+      "PuntosDeSuperpoderes": "puntos de superpoderes",
+      "BolsaRegalados": ", {bolsa} regalados",
+      "Cona": "coña",
+      "Conas": "coñas",
+      "Tara": "tara",
+      "Taras": "taras",
+      "TodoCuadraEsAcojonante": "Todo cuadra. Es acojonante.",
+      "Listo": "¡Listo!",
+      "Concepto": "Concepto",
+      "DeQueVaName": "¿De qué va {name}?",
+      "UnaMezclaDeGaladrielYTorrente": "Una mezcla de Galadriel y Torrente",
+      "Arquetipo": "Arquetipo",
+      "ConcretaClaseDeCerebritoTemaFriqui": "Concreta: clase de cerebrito, tema friqui, canal, organización…",
+      "DeRegaloRegalopoderRegalocona": "De regalo: {regaloPoder}{regaloCona}",
+      "AtributosYHabilidades": "Atributos y habilidades",
+      "N20DadosEnAtributosDe1": "20 dados en atributos, de 1 a 5 cada uno. Las habilidades innatas ya traen la mitad de su atributo.",
+      "LasQueMarcaUnaEstrellaSon": "Las que marca una estrella son de tu arquetipo: al menos {minimo} dados van ahí. Tope {maximo}d por habilidad.",
+      "MenosN": "Menos {n}",
+      "MasN": "Más {n}",
+      "NombreDe": "{nombre} de…",
+      "Menos": "Menos",
+      "Mas": "Más",
+      "Quitar": "Quitar",
+      "InnataGratis": "{innata} gratis",
+      "MenosNombre": "Menos {nombre}",
+      "MasNombre": "Más {nombre}",
+      "Superpoderes": "Superpoderes",
+      "CostePuntos": "{coste} puntos",
+      "AnadirSuperpoder": "Añadir superpoder",
+      "AnadirUnSuperpoder": "Añadir un superpoder…",
+      "Conas2": "Coñas",
+      "LaPrimeraEsGratisDesdeLa": "La primera es gratis. Desde la segunda, cada una pide una tara. Tres como mucho.",
+      "Atributo": "Atributo",
+      "Cual": "¿Cuál?",
+      "AnadirCona": "Añadir coña",
+      "AnadirUnaCona": "Añadir una coña…",
+      "Taras2": "Taras",
+      "DosComoMucho": "Dos como mucho.",
+      "AnadirTara": "Añadir tara",
+      "AnadirUnaTara": "Añadir una tara…",
+      "ElSextoPasoSaleSoloAl": "El sexto paso sale solo al terminar: pupas, parada, potra y un chequeo de Carisma para la pasta.",
+      "HasApuntadoApuntadoDParaImpactar": "Has apuntado: +{apuntado}d para impactar y al daño",
+      "ParadaParada": "Parada {parada}",
+      "NoHasMarcadoANadieTecla": "No has marcado a nadie (tecla T sobre un token). Puedes atacar igual y poner la dificultad a mano.",
+      "ParadaDelOponente": "Parada del oponente",
+      "Alcance": "Alcance",
+      "ABocajarroFacilona5": "A bocajarro: Facilona (5)",
+      "HastaMMKDif": "Hasta {m} m, {k} ({dif})",
+      "MasLejosSiElAnimadorTraga": "Más lejos, si el Animador traga (30)",
+      "DadosAGustoDelAnimador": "Dados a gusto del Animador",
+      "QuitarUnDado": "Quitar un dado",
+      "DadosDeMasODeMenos": "Dados de más o de menos",
+      "AnadirUnDado": "Añadir un dado",
+      "EstaFueraDeAlcanceElDisparo": "Está fuera de alcance: el disparo falla salvo que el Animador lo permita.",
+      "Como": "Cómo",
+      "AtaqueExtraGratis": "Ataque extra gratis",
+      "Ninguno": "Ninguno",
+      "FormaParteDeUnaAccionCombinada": "Forma parte de una acción combinada",
+      "EstaEnBabiaAsesinoNato2d": "Está en babia: Asesino nato, +2d de daño",
+      "SumanYRestan": "Suman y restan",
+      "CircunstanciasDelCombate": "Circunstancias del combate",
+      "SinTirarUn4PorDado": "Sin tirar: un 4 por dado",
+      "NoLaTienesConQueLo": "No la tienes. ¿Con qué lo intentas?",
+      "ConElAtributo2d": "Con el atributo, −2d",
+      "ConNombreDadosD1d": "Con {nombre} ({dados}d), −1d",
+      "Dificultad": "Dificultad",
+      "LoSiguiente": "Lo siguiente…",
+      "OtraDificultad": "Otra dificultad",
+      "TrabajarEnPena": "Trabajar en peña",
+      "QueEstasHaciendo": "Qué estás haciendo",
+      "ContraOtrosNarizonesPulsaCompetirSe": "Contra otros narizones, pulsa Competir: se opone {contra}.",
+      "SoloParaElAnimador": "Solo para el Animador",
+      "EspecialidadNueva": "Especialidad nueva",
+      "ElPrimerDadoDe": "El primer dado de",
+      "Habilidad": "Habilidad",
+      "DeQue": "¿de qué?",
+      "Especialidad": "Especialidad",
+      "PagPag": ", pág. {pag}",
+      "Nombre": "Nombre",
+      "Detalle": "Detalle",
+      "Dados": "Dados",
+      "CosteEnPuntos": "Coste en puntos",
+      "Activacion": "Activación",
+      "MejorasDeSuperpoderSupermolon": "Mejoras de Superpoder supermolón",
+      "Uso": "Uso",
+      "YaUsada": "Ya usada",
+      "DadosDeHabilidad": "Dados de habilidad",
+      "MinimoEnLasSuyas": "Mínimo en las suyas",
+      "DadosASuperpoderes": "Dados a superpoderes",
+      "TopePorHabilidad": "Tope por habilidad",
+      "SusHabilidadesObligatorias": "Sus habilidades: {obligatorias}.",
+      "ReglaEspecialYaUsada": "Regla especial ya usada",
+      "Clase": "Clase",
+      "ContraArmadurasCuentaComo": "Contra armaduras cuenta como",
+      "DadosDeDano": "Dados de daño",
+      "SeSumanLosMusculos": "Se suman los Músculos",
+      "AlcanceCortoLargoYExtremo0": "Alcance corto, largo y extremo (0 si no llega)",
+      "Cargador": "Cargador",
+      "Quedan": "Quedan",
+      "Caben": "Caben",
+      "LlevaCargadaMunicion": "Lleva cargada munición",
+      "Manos": "Manos",
+      "Cantidad": "Cantidad",
+      "DisparaEnRafaga": "Dispara en ráfaga",
+      "LaLlevaEnLaMano": "La lleva en la mano",
+      "PalabrasParaMaestriaPrecisionYMunicion": "Palabras para Maestría, Precisión y munición",
+      "ReglasEspeciales": "Reglas especiales",
+      "NombreMetros": "{nombre} (metros)",
+      "Proteccion": "Protección",
+      "Categoria": "Categoría",
+      "Engorro": "Engorro",
+      "Puesta": "Puesta",
+      "Tipo": "Tipo",
+      "Proyectiles": "Proyectiles",
+      "ParaElArma": "Para el arma",
+      "AfectaA": "Afecta a",
+      "Duracion": "Duración",
+      "SeAcabaConLaEscena": "Se acaba con la escena",
+      "PrecioMd": "Precio (MD)",
+      "LosNarizones": "Los narizones",
+      "AbrirFicha": "Abrir ficha",
+      "Pupas": "Pupas",
+      "ValueDeMax": "{value} de {max}",
+      "Peequis": "Peequis",
+      "CreaUnActorDeTipoNarizon": "Crea un actor de tipo Narizón para empezar.",
+      "DuranteLaPartida": "Durante la partida",
+      "PedirUnChequeo": "Pedir un chequeo",
+      "ManerasDePalmarla": "Maneras de palmarla",
+      "ALosTokensSeleccionadosDificultadNormal": "A los tokens seleccionados, dificultad Normal",
+      "Canguelo": "Canguelo",
+      "DevolverPotra": "Devolver potra",
+      "ElTiempoPasa": "El tiempo pasa",
+      "FinDeLaEscena": "Fin de la escena",
+      "NuevoDia": "Nuevo día",
+      "RepartirPeequis": "Repartir peequis",
+      "NuevaSesion": "Nueva sesión",
+      "FinDeLaAventura": "Fin de la aventura",
+      "Consultas": "Consultas",
+      "PantallaDelAnimador": "Pantalla del Animador",
+      "TienesElManualEnPdf": "¿Tienes el manual en PDF?",
+      "ElSistemaPuedeRecortarDeTu": "El sistema puede recortar de tu PDF el logotipo, los retratos de los personajillos y los fondos. Se quedan en tu ordenador.",
+      "ImportarIlustraciones": "Importar ilustraciones",
+      "Secciones": "Secciones",
+      "VolverAJugar": "Volver a jugar",
+      "EditarLaFicha": "Editar la ficha",
+      "Fanhunter": "Fanhunter",
+      "SinArquetipo": "Sin arquetipo",
+      "MierdasDeTrasfondoDeQueVa": "Mierdas de trasfondo: ¿de qué va este narizón?",
+      "Trasfondo": "Trasfondo",
+      "NarizonPorEstrenar": "Narizón por estrenar.",
+      "ReparteDadosEligeArquetipoYPillate": "Reparte dados, elige arquetipo y píllate unas coñas.",
+      "CrearNarizon": "Crear narizón",
+      "Reflejos4DificultadParaDarteCuerpo": "Reflejos × 4: dificultad para darte cuerpo a cuerpo",
+      "PupasActuales": "Pupas actuales",
+      "Escribe5O5ParaRestar": "Escribe −5 o +5 para restar o sumar",
+      "De": "de",
+      "PupasTotales": "Pupas totales",
+      "Curarse": "Curarse",
+      "Apagarse": "Apagarse",
+      "Calmarse": "Calmarse",
+      "PotraActual": "Potra actual",
+      "PotraTotal": "Potra total",
+      "PotraN": "Potra {n}",
+      "PotraTemporalDeTacticasSeGasta": "Potra temporal de Tácticas: se gasta primero",
+      "Gastar": "Gastar",
+      "Estatus": "Estatus",
+      "QuitarName": "Quitar {name}",
+      "EspecialidadDeNombre": "Especialidad de {nombre}",
+      "HastaElFinalDeLaSesion": "Hasta el final de la sesión",
+      "Armas": "Armas",
+      "GastasLaAccionYPuedesDefenderte": "Gastas la acción y puedes defenderte de todos los ataques hasta tu próximo turno",
+      "CentrarseEnDefenderse": "Centrarse en defenderse",
+      "ChequeoNormalDeTacticasRepartesPotra": "Chequeo Normal de Tácticas: repartes potra temporal",
+      "DarOrdenes": "Dar órdenes",
+      "FuriaBerserker": "Furia berserker",
+      "N10MAndando30ASaco": "10 m andando, 30 a saco. Con Atletismo Chungo, 40; con Absurdo, 50",
+      "ForzarLaMarcha": "Forzar la marcha",
+      "VerName": "Ver {name}",
+      "Rafaga": ", ráfaga",
+      "DosManos": ", dos manos",
+      "Guardada": "Guardada",
+      "EnLaMano": "En la mano",
+      "Recargar": "Recargar",
+      "DeMax": "de {max}",
+      "Tortazo": "¡Tortazo!",
+      "Fuego": "¡Fuego!",
+      "Borrar": "Borrar",
+      "Desarmado": "Desarmado",
+      "Musculos1d": "Músculos −1d",
+      "Arma": "Arma",
+      "TirarSuperpoderCloaquero": "Tirar superpoder cloaquero",
+      "VerTitulo": "Ver {titulo}",
+      "Apagar": "Apagar",
+      "Activar": "Activar",
+      "Usar": "Usar",
+      "NingunoArrastralosDesdeElCompendio": "Ninguno. Arrástralos desde el compendio.",
+      "Superpoder": "Superpoder",
+      "EstaSesion": "esta sesión",
+      "YaUsada2": "ya usada",
+      "Editar": "Editar",
+      "Ninguna": "Ninguna.",
+      "Anadir": "Añadir",
+      "PanojaYEquipo": "Panoja y equipo",
+      "Megadicks": "MegaDicks",
+      "CargaHastaCargamaxKg": "Carga: hasta {cargaMax} kg",
+      "AsaltosSinRespirar": "Asaltos sin respirar",
+      "IrDeCompras": "Ir de compras",
+      "TipoProteccionCategoriaProteccion": "{tipo}, protección {categoria}{proteccion}",
+      "Engorro2": ", engorro",
+      "Poner": "Poner",
+      "Quitar1": "Quitar 1",
+      "Sumar1": "Sumar 1",
+      "KmhKmHAsaltoMPor": "{kmh} km/h, {asalto} m por asalto",
+      "Cachivache": "Cachivache",
+      "Armadura": "Armadura",
+      "Municion": "Munición",
+      "Efecto": "Efecto",
+      "LoQueNoTeQuepaEn": "Lo que no te quepa en otra parte",
+      "DeQueVa": "De qué va",
+      "PanojaMd": "{panoja} MD",
+      "Buscar": "Buscar",
+      "BuscarEnLaTienda": "Buscar en la tienda",
+      "VerNombre": "Ver {nombre}",
+      "TipoDeMunicion": "Tipo de munición",
+      "TirarRareza": "Tirar rareza",
+      "PastosoChequeoDeCarismaYNo": "Pastoso: chequeo de Carisma y no pagas",
+      "Fortuna": "Fortuna",
+      "Comprar": "Comprar",
+      "ConduceName": "Conduce {name}",
+      "SueltaAquiAQuienConduce": "Suelta aquí a quien conduce",
+      "AOjoFactorDeProteccionSegun": "A ojo: factor de protección según el material y el doble de pupas (pág. 103).",
+      "Caracteristicas": "Características",
+      "VelocidadMaximaKmH": "Velocidad máxima (km/h)",
+      "MetrosPorAsalto": "Metros por asalto",
+      "ProteccionX": "Protección (X)",
+      "PisandoAFondoSacoMetrosPor": "Pisando a fondo: {saco} metros por asalto, sin hacer nada más.",
+      "Conducir": "Conducir",
+      "BajarAlConductor": "Bajar al conductor",
+      "EseNarizonYaNoTieneEso": "Ese narizón ya no tiene eso.",
+      "SeleccionaUnTokenOAsignaUn": "Selecciona un token o asigna un narizón a tu usuario.",
+      "FanhunterNarizon": "Fanhunter: narizón",
+      "FanhunterPersonajillo": "Fanhunter: personajillo",
+      "FanhunterVehiculo": "Fanhunter: vehículo",
+      "FanhunterFicha": "Fanhunter: ficha",
+      "ChequeosSinLaHabilidadNecesaria": "Chequeos sin la habilidad necesaria",
+      "Pag79QuePasaCuandoNo": "Pág. 79. Qué pasa cuando no se tiene la habilidad que pide el Animador.",
+      "PerriflauterSeUsaElAtributo": "Perriflauter: se usa el atributo",
+      "SensataUnaHabilidadParecidaCon1d": "Sensata: una habilidad parecida con −1d, o el atributo con −2d",
+      "JoperraFalloAutomatico": "Joperra: fallo automático",
+      "LaMuerteEnFanhunter": "La muerte en Fanhunter",
+      "Pag100EnChorraPulpLos": "Pág. 100. En Chorra-pulp los narizones quedan en coma en vez de morir.",
+      "CriticosYPifias": "Críticos y pifias",
+      "Pag80LosMindundisNoSacan": "Pág. 80. Los mindundis no sacan críticos, pero sí pifias.",
+      "ReglaOpcionalHeridasTochas": "Regla opcional: Heridas tochas",
+      "Pag1041dATodoCon": "Pág. 104. −1d a todo con menos de la mitad de las pupas.",
+      "ReglaOpcionalDesangrarse": "Regla opcional: Desangrarse",
+      "Pag104LosMachacadosPierden1d": "Pág. 104. Los Machacados pierden 1d de pupas por asalto hasta que salga un 1.",
+      "ReglaOpcionalTalentosYPotra": "Regla opcional: Talentos y potra",
+      "Pag43UnPuntoDePotra": "Pág. 43. Un punto de potra más al empezar cada aventura por cada 2 dados en Talento.",
+      "ReglaOpcionalPastaFija": "Regla opcional: Pasta fija",
+      "Pag3310000MdIniciales": "Pág. 33. 10.000 MD iniciales en lugar del chequeo de Carisma.",
+      "MedirDistanciasEnElMapa": "Medir distancias en el mapa",
+      "DesactivaloParaLaDistanciaJohnWoo": "Desactívalo para la «distancia John Woo» (pág. 89): todos los disparos a alcance corto.",
+      "ContarMunicion": "Contar munición",
+      "LosCargadoresSeVacianYHay": "Los cargadores se vacían y hay que recargar.",
+      "AvisarmeCuandoMeToque": "Avisarme cuando me toque",
+      "MuestraUnAvisoAlEmpezarTu": "Muestra un aviso al empezar tu turno en el combate.",
+      "IlustracionesDelManual": "Ilustraciones del manual",
+      "ImportarDesdeTuPdf": "Importar desde tu PDF",
+      "RecortaElLogotipoLosRetratosY": "Recorta el logotipo, los retratos y los fondos de tu propio PDF de Fanhunter (3.ª edición). Se guardan en tu carpeta de datos y sirven para todos tus mundos.",
+      "AbrirMiNarizon": "Abrir mi narizón",
+      "PanelDelAnimador": "Panel del Animador",
+      "ManualPagPag": "Manual, pág. {pag}.",
+      "EligeTuPdfDeFanhunterEl": "Elige tu PDF de Fanhunter, el juego de rol epicodecadente (3.ª edición, {PAGINAS} páginas). El logotipo, los retratos y los fondos se recortan en este ordenador y se guardan en tu carpeta de datos, para todos tus mundos.",
+      "ArchivoPdf": "Archivo PDF",
+      "AbriendoElManual": "Abriendo el manual",
+      "NoSePudoGuardarNameComprueba": "No se pudo guardar {name}. Comprueba que tu usuario puede subir archivos.",
+      "NameNoPareceElManualSe": "{name} no parece el manual: se esperaban {PAGINAS} páginas.",
+      "NIlustracionesListasLosDemasClientes": "{n} ilustraciones listas. Los demás clientes las verán al recargar.",
+      "Maestria": "Maestría",
+      "Precision": "Precisión",
+      "EseNarizonNoEsTuyo": "Ese narizón no es tuyo.",
+      "NameEstaChaladuraNoPuedeHacer": "{name} está {chaladura}: no puede hacer nada.",
+      "NameSacrificoSuAccionParaDefenderse": "{name} sacrificó su acción para defenderse: este asalto solo puede moverse.",
+      "NombreEsUnTrasto": "{nombre} es un trasto",
+      "EresInvisible": "Eres invisible",
+      "TormentaDeBalas4Disparos1d": "Tormenta de balas: 4 disparos, −1d a todos",
+      "UnGolpe": "Un golpe",
+      "UnDisparo": "Un disparo",
+      "Rafaga2Disparos1dAlSegundo": "Ráfaga: 2 disparos, −1d al segundo",
+      "Rafaga2Disparos1dAAmbos": "Ráfaga: 2 disparos, −1d a ambos",
+      "DosPorUnaDisparasConAmbas": "Dos por una: disparas con ambas, −1d a ambos",
+      "BarridoUnAtaqueACadaBlanco": "Barrido: un ataque a cada blanco, −1d",
+      "ZurriagazoGasta2Y2dDe": "Zurriagazo: gasta 2 y +2d de daño",
+      "NameEstaADistanciaMFuera": "{name} está a {distancia} m: fuera del alcance de {nombre}.",
+      "NameApuntaPConNombreN": "{name} apunta{p} con {nombre}: +{n}d para impactar y +{n2}d de daño en su próximo disparo.",
+      "N0dFalloAutomatico": "0d: fallo automático",
+      "LasDosArmasNecesitanBalas": "Las dos armas necesitan balas.",
+      "CargadorVacio": "cargador vacío",
+      "NombrePRecargaDesdeLaFicha": "{nombre}: {p}. Recarga desde la ficha.",
+      "NoTeQuedanSuficientesNombre": "No te quedan suficientes: {nombre}.",
+      "NoTeQuedanProyectiles": "No te quedan proyectiles.",
+      "Bonificacion": "Bonificación",
+      "Penalizacion": "Penalización",
+      "ArtesMarciales": "Artes marciales",
+      "AsesinoNato": "Asesino nato",
+      "OdioLoco": "Odio loco",
+      "MunicionKabum": "Munición kabum",
+      "RafagaOBarrido": "Ráfaga o barrido",
+      "AccionCombinada": "Acción combinada",
+      "HasApuntado": "Has apuntado",
+      "PDeLength": "{p} de {length}",
+      "AtaqueExtra": "Ataque extra",
+      "Critico2": "Crítico",
+      "Impacto": "¡Impacto!",
+      "AlAire": "Al aire",
+      "ExplosionDeValorM": "Explosión de {valor} m",
+      "ChorrazoDeValorMDeAncho": "Chorrazo de {valor} m de ancho",
+      "EsaTarjetaYaNoExiste": "Esa tarjeta ya no existe.",
+      "EseAtaqueNoEsTuyo": "Ese ataque no es tuyo.",
+      "EseDanoYaNoSePuede": "Ese daño ya no se puede aplicar.",
+      "NombreHaEvitadoElAtaque": "{nombre} ha evitado el ataque.",
+      "LoParaElCampoDeFuerza": "Lo para el campo de fuerza.",
+      "SuperaElCampoDeFuerzaA": "Supera el campo de fuerza: a ver si aguanta.",
+      "AguantarElCampoDeFuerza": "Aguantar el campo de fuerza",
+      "Arde": "¡Arde!",
+      "NameNoEstaParaDefenderse": "{name} no está para defenderse.",
+      "NameYaHaSacrificadoSuSiguiente": "{name} ya ha sacrificado su siguiente acción: no puede evitar este ataque.",
+      "NameSeDefiende": "{name} se defiende",
+      "CentradoEnDefenderse": "Centrado en defenderse",
+      "SacrificaSuSiguienteAccion": "Sacrifica su siguiente acción",
+      "NoTeQuedaPotra": "No te queda potra.",
+      "MarcaAntesLosBlancosEnEl": "Marca antes los blancos en el mapa.",
+      "NombreGanaLaCompeticionParaQue": "{nombre}: gana la competición para que funcione",
+      "CompiteConValorDContraLos": "Compite con {valor}d contra los {total} puntos de daño. Si gana, no pierde pupas y sube 1d por cada 10 puntos este atributo:",
+      "SubeDAKHastaEl": " +{sube}d a {k} hasta el final de la escena.",
+      "SacaTotalContraTotal2YLo": "Saca {total} contra {total2} y lo absorbe todo.{p}",
+      "SacaTotalContraTotal2SeLo": "Saca {total} contra {total2}: se lo come.",
+      "AbsorcionSubeDAK": "Absorción: +{sube}d a {k}",
+      "HastaElFinalDeLaEscena": "Hasta el final de la escena",
+      "NoSePuedeAbsorber": "No se puede absorber.",
+      "ElCargadorYaEstaLleno": "El cargador ya está lleno.",
+      "NoLlevasMunicionParaNamePasate": "No llevas munición para {name}. Pásate por la tienda.",
+      "ConQueRecargas": "¿Con qué recargas?",
+      "Recargando": "¡Recargando!",
+      "NameRecargaName2NDeMax": "{name} recarga {name2}: {n} de {max}. Gasta toda su acción.",
+      "TeEstorbaName": "Te estorba: {name}",
+      "VasCargado": "Vas cargado",
+      "VasDoblao": "Vas doblao",
+      "ConcentradoEnName": "Concentrado en {name}",
+      "HeridasTochas": "Heridas tochas",
+      "HasPerdidoLosPapeles": "Has perdido los papeles",
+      "LlevasUnTrasto": "Llevas un trasto",
+      "NameEstasEnOtraCosa": "{name}: estás en otra cosa",
+      "TituloUnSoloIndividuo": "{titulo}, un solo individuo",
+      "TituloResistesUnEfecto": "{titulo}: resistes un efecto",
+      "UnaVezPorSesion": "Una vez por sesión",
+      "NombreSinTenerlaAtributoP": "{nombre} sin tenerla: atributo{p}",
+      "EsaHabilidadYaNoEstaEn": "Esa habilidad ya no está en la ficha.",
+      "EnLugarDeNombre1d": "En lugar de {nombre}, −1d",
+      "EnPenaConNombre": "En peña con {nombre}",
+      "PorLosPelos": "Por los pelos",
+      "Conseguido": "¡Conseguido!",
+      "NerviosDeAcero": "Nervios de acero",
+      "NameNiSeInmutaSuperaEl": "{name} ni se inmuta: supera el chequeo de canguelo sin tirar.",
+      "ChequeoDeCanguelo": "Chequeo de canguelo",
+      "AcarajotadoPierdeSuSiguienteAccionY": "Acarajotado: pierde su siguiente acción y no puede defenderse.",
+      "EscagarrinadoAsaltosAsaltoPSinHacer": "Escagarrinado: {asaltos} asalto{p} sin hacer nada.",
+      "HistericoHaraLoQueSeaPor": "Histérico: hará lo que sea por alejarse.",
+      "CatatonicoDuranteTotalDiaPDespues": "Catatónico durante {total} día{p}. Después gana una tara que cuadre, sin coña a cambio.",
+      "MantenerName": "Mantener {name}",
+      "SeQuedariaP": "Se quedaría {p}",
+      "SeQuedaMasAnchoQueUn": "Se queda más ancho que un ocho.",
+      "CaeriaInconsciente": "Caería inconsciente",
+      "AguantaConscienteYPuedeActuarEste": "Aguanta consciente y puede actuar este asalto.",
+      "CaeInconsciente": "Cae inconsciente.",
+      "SeDesactivariaElSuperpoder": "Se desactivaría el superpoder",
+      "MantieneLaConcentracion": "Mantiene la concentración.",
+      "PierdeLaConcentracionYElSuperpoder": "Pierde la concentración y el superpoder se desactiva.",
+      "NoFuncionaYNameNoPuede": "No funciona, y {name} no puede recibir más primeros auxilios hoy.",
+      "ALaMitad": ", a la mitad",
+      "SigueArdiendo": "Sigue ardiendo.",
+      "SeApaga": "Se apaga.",
+      "ReaccionaATiempoYPuedeActuar": "Reacciona a tiempo y puede actuar.",
+      "LePillanEnBabiaPierdeSu": "Le pillan en babia: pierde su acción y solo puede defenderse.",
+      "MantieneLaCompostura": "Mantiene la compostura.",
+      "PierdeLosPapeles1dATodo": "Pierde los papeles: −1d a todo hasta que se calme.",
+      "AguantaElMonoOtraSemana": "Aguanta el mono otra semana.",
+      "FanpirismoNDATodo": "Fanpirismo: −{n}d a todo.",
+      "ElFanpirismoAlcanzaSusAgallasP": "El fanpirismo alcanza sus Agallas. {p} Al salir pierde para siempre 1d de un atributo.",
+      "ElContableDiceQueNiHablar": "El contable dice que ni hablar. No puede volver a intentarlo hasta la próxima aventura.",
+      "LoPagaLaFortunaFamiliar": "Lo paga la fortuna familiar.",
+      "LosPeequisSePerderian": "Los peequis se perderían",
+      "YaNoTienePeequisParaEso": "Ya no tiene peequis para eso.",
+      "TextoGastaCostePeequis": "{texto}. Gasta {coste} peequis.",
+      "NoLoConsigueYPierdeLos": "No lo consigue y pierde los {coste} peequis.",
+      "NadieEntiendeLasOrdenes": "Nadie entiende las órdenes.",
+      "RepartePotraTemporalEntreLosSuyos": "Reparte potra temporal entre los suyos.",
+      "ElCampoPetaria": "El campo petaría",
+      "ElCampoAguanta": "El campo aguanta.",
+      "ElCampoPetaYSeCome": "El campo peta y se come {n}.",
+      "Caida": "caída",
+      "CaeBienMenosDMenosDe": "Cae bien: {menos}d menos de daño. ",
+      "PPierdeN": "{p}Pierde {n}.",
+      "LaToxinaNoLeAfecta": "La toxina no le afecta.",
+      "YNDeDanoDirecto": " y {n} de daño directo",
+      "EfectoPTendraQueRepetirEl": "{efecto}{p}. Tendrá que repetir el chequeo al pasar otra vez la incubación ({incubacion}).",
+      "LoSoporta": "Lo soporta.",
+      "PierdeTotal": "Pierde {total}.",
+      "SeLePasaSinBajona": "Se le pasa sin bajona.",
+      "BajonaDeDrogasDeCombate": "Bajona de drogas de combate",
+      "LeEntraLaBajona1dA": "Le entra la bajona: −1d a ese atributo durante 24 horas.",
+      "QuintupleDeLoNormal": "¡Quíntuple de lo normal!",
+      "CuadrupleDeLoNormal": "Cuádruple de lo normal.",
+      "EnAlgunPuntoDelRecorridoSe": "En algún punto del recorrido se la pega.",
+      "Agallas": "Agallas",
+      "Musculos": "Músculos",
+      "Hostias": "Hostias",
+      "EsaTiradaNoEsTuya": "Esa tirada no es tuya.",
+      "TiradaNoValida": "Tirada no válida.",
+      "YaNoQuedaPotraQueRepartir": "Ya no queda potra que repartir.",
+      "NoTeQuedaPotraEnFanhunter": "No te queda potra. En Fanhunter no se fía.",
+      "PrimeroQueSeGasteLaPotra": "Primero que se gaste la potra. Que aquí hay mucho listo.",
+      "SeleccionaElTokenDeQuienSe": "Selecciona el token de quien se opone.",
+      "NameSeOpone": "{name} se opone",
+      "SeleccionaElTokenDeQuienRecibe": "Selecciona el token de quien recibe la potra.",
+      "Ahora": "¡Ahora!",
+      "NameDejaDeAguantarLaIniciativa": "{name} deja de aguantar la iniciativa y actúa.",
+      "TeTocaName": "¡Te toca, {name}!",
+      "SeLePasaLaFuriaBerserker": "Se le pasa la Furia berserker por no atacar cuerpo a cuerpo.",
+      "Arde5DeDanoDirectoPuede": "Arde: 5 de daño directo. Puede gastar su acción en apagarse con Cabriolas (Chunga).",
+      "LaHemorragiaSeDetiene": " La hemorragia se detiene.",
+      "SeDesangraPierdeTotalP": "Se desangra: pierde {total}.{p}",
+      "SacrificoSuAccionParaDefenderseEste": "Sacrificó su acción para defenderse: este asalto solo puede moverse y hacer acciones gratuitas.",
+      "YLeQuedanQuedaMas": " y le quedan {queda} más",
+      "EstaLocoPierdeEsteAsaltoP": "Está {loco}: pierde este asalto{p}.",
+      "EstaHistericoSoloPiensaEnAlejarse": "Está histérico: solo piensa en alejarse de lo que le ha asustado.",
+      "ReaccionarALaEmboscada": "Reaccionar a la emboscada",
+      "MantenerseConscienteEstandoMachacado": "Mantenerse consciente estando Machacado",
+      "SeLePasaLaFuriaBerserker2": "Se le pasa la Furia berserker.",
+      "YaSeLeHaPasadoLa": "Ya se le ha pasado la furia en este combate.",
+      "FuriaBerserker2": "¡Furia berserker!",
+      "Name2dParaImpactarCuerpoA": "{name}: +2d para impactar cuerpo a cuerpo y al daño, −1d a todo lo demás.",
+      "AguantarLaIniciativa": "Aguantar la iniciativa",
+      "AguantoLaIniciativa": "Aguanto la iniciativa",
+      "NameEsperaSuMomento": "{name} espera su momento.",
+      "ActuarAhora": "Actuar ahora",
+      "AguantandoAvisaAlAnimadorParaActuar": "Aguantando: avisa al Animador para actuar",
+      "NameQuiereActuarYaAntesQue": "{name} quiere actuar ya, antes que quien tiene el turno.",
+      "EmboscadorActuaConReflejos10dEl": "Emboscador: actúa con Reflejos 10d el primer asalto",
+      "MarcarComoEmboscador": "Marcar como emboscador",
+      "EmboscadoChequeoChungoDeAlertaPara": "Emboscado: chequeo Chungo de Alerta para actuar",
+      "MarcarComoEmboscado": "Marcar como emboscado",
+      "LoSiguiente2": "Lo siguiente",
+      "DificultadN": "Dificultad {n}",
+      "CreacionDeNarizones": "Creación de narizones",
+      "NameSoloSePuedeCogerUna": "{name} solo se puede coger una vez.",
+      "AunFaltanCosas": "Aún faltan cosas",
+      "PTerminarDeTodasFormas": "{p} ¿Terminar de todas formas?",
+      "ChequeoDeCarismaPTotal": "Chequeo de Carisma: {p} = {total}. ",
+      "YaEstaListo": "Ya está listo",
+      "RollsNameEmpiezaConPorMegadicks": "{rolls}{name} empieza con {por} MegaDicks. Pupas {max}, parada {parada} y potra {max2}.",
+      "BorrarName": "Borrar «{name}»",
+      "NoSePuedeDeshacer": "No se puede deshacer.",
+      "SeCentraEnDefenderse": "Se centra en defenderse",
+      "NamePodraUsarDefensaContraTodos": "{name} podrá usar Defensa contra todos los ataques que le vengan hasta su próximo turno.",
+      "DarOrdenesAGritos": "Dar órdenes a gritos",
+      "ForzarLaMarchaConAbsurdaEl": "Forzar la marcha (con Absurda, el quíntuple)",
+      "Mindundi": "Mindundi",
+      "Elite": "Élite",
+      "AyudaPagPag": "{ayuda} (pág. {pag})",
+      "GastadosDeValorDHoy": "{gastados} de {valor}d hoy",
+      "Ligero": "Ligero",
+      "Cargado1d": "Cargado (−1d)",
+      "Doblao2d": "Doblao (−2d)",
+      "Muerto": "Muerto",
+      "EnComa": "En coma",
+      "Inconsciente": "Inconsciente",
+      "Machacado": "Machacado",
+      "EnLasUltimas": "En las últimas",
+      "NameEsInnatoEstaSiempreActivo": "{name} es innato: está siempre activo.",
+      "SoloPuedesMantenerUnSuperpoderConcentrad": "Solo puedes mantener un superpoder Concentrado a la vez: el otro se apaga.",
+      "MientrasSeConcentre1dATodo": " Mientras se concentre, −1d a todo lo demás y solo puede gastar potra en este superpoder.",
+      "QueHacesConLaTelekinesis": "¿Qué haces con la Telekinesis?",
+      "MoverAlgoOAAlguien": "Mover algo o a alguien",
+      "GolpearConEllo": "Golpear con ello",
+      "NameYaLaHasUsadoP": "{name}: ya la has usado ({p}).",
+      "DeQueSabesDeRepente": "¿De qué sabes de repente?",
+      "SaberloTodo": "Saberlo todo",
+      "NameTieneCulturillaNA5d": "{name} tiene Culturilla ({n}) a 5d hasta el final de la sesión.",
+      "NombreYaLaHasUsadoP": "{nombre}: ya la has usado ({p}).",
+      "FanboyismoSeMarcaEnElDialogo": "Fanboyismo se marca en el diálogo de un chequeo de habilidad.",
+      "PeriodoLaUsasAhora": "{periodo}. ¿La usas ahora?",
+      "AlEmpezarLaSesionEligeQue": "Al empezar la sesión, elige qué has aprendido de tus batallas:",
+      "NameTieneName2DuranteEstaSesion": "{name} tiene {name2} durante esta sesión.",
+      "ColocarName": "Colocar {name}",
+      "SePasaElEfectoDeLas": "Se pasa el efecto de las drogas de combate",
+      "AtributoQueSube1dDurante8": "Atributo que sube 1d durante 8 horas",
+      "Metersela": "Metérsela",
+      "DrogasDeCombateK": "Drogas de combate: {k}",
+      "N1dAKDurante8Horas": "+1d a {k} durante 8 horas. Al pasarse el efecto, bórralo con «Se pasa» en la ficha y tira por la bajona.",
+      "RespirarBajoElAgua": "respirar bajo el agua",
+      "Con2d": ", con +2d",
+      "SuperpoderCloaqueroPP2": "Superpoder cloaquero: {p}{p2}.",
+      "SueltaAquiAlNarizonQueConduce": "Suelta aquí al narizón que conduce.",
+      "ConducirName": "Conducir {name}",
+      "ForzarLaMarchaConName": "Forzar la marcha con {name}",
+      "EsoLoHaceElAnimador": "Eso lo hace el Animador.",
+      "NamePuedeElegirSuBatallitaDesde": "{name} puede elegir su Batallita desde la ficha.",
+      "SeReponenLasReglasEspecialesY": "Se reponen las reglas especiales y coñas de una vez por sesión.",
+      "LosNarizonesRecuperanTodaLaPotra": "Los narizones recuperan toda la potra y se repone todo lo que solo se puede usar una vez por aventura.",
+      "TodaLaPotraGastadaVuelveA": "Toda la potra gastada vuelve a su sitio.",
+      "SePuedenVolverARecibirPrimeros": "Se pueden volver a recibir primeros auxilios. Curación recupera sus dados si se ha descansado 6 horas.",
+      "SeAcabanLosEfectosQueDuraban": "Se acaban los efectos que duraban hasta el final de la escena.",
+      "NoHayNingunNarizonEnLa": "No hay ningún narizón en la partida.",
+      "Entre1Y3PorSesion": "Entre 1 y 3 por sesión: 1 o 2 si hubo mucha acción, 2 o 3 si mandaron la deducción y el roleo.",
+      "NameValueDeMax": "{name} ({value} de {max})",
+      "PorRoleoVirgueroPorUnaIdea": "Por roleo virguero, por una idea estrambótica o porque se acerca una escena peliaguda.",
+      "QueSeTira": "Qué se tira",
+      "QueEstaPasando": "Qué está pasando",
+      "PedirALaMesa": "Pedir a la mesa",
+      "ElAnimador": "El Animador",
+      "SeleccionaLosTokensQueSufrenEl": "Selecciona los tokens que sufren el peligro.",
+      "QuePasa": "Qué pasa",
+      "Caida2": "Caída",
+      "AtropelloOAccidente": "Atropello o accidente",
+      "Fuego2": "Fuego",
+      "Ahogarse": "Ahogarse",
+      "FrioOCalorExtremos": "Frío o calor extremos",
+      "Toxina": "Toxina",
+      "ExplosivoPlastico": "Explosivo plástico",
+      "OtroDano": "Otro daño",
+      "DanoQueLePones": "Daño que le pones",
+      "N4dO80ParaDanoDirecto": "4d, o 80 para daño directo",
+      "Antorcha5": "Antorcha: 5",
+      "LaPelucaEnLlamas10": "La peluca en llamas: 10",
+      "Incendio15": "Incendio: 15",
+      "IncendioDescontrolado20": "Incendio descontrolado: 20",
+      "Chunga15": "Chunga (15)",
+      "Chunguisima20": "Chunguísima (20)",
+      "Absurda30": "Absurda (30)",
+      "Normal": "Normal",
+      "Doble": "Doble",
+      "Mitad": "Mitad",
+      "Dano": "Daño",
+      "N2dO20ParaDanoDirecto": "2d, o 20 para daño directo",
+      "AfectaAP": "Afecta a: {p}.",
+      "AlgoAmortiguaElGolpeMitadDe": "Algo amortigua el golpe: mitad de daño",
+      "SeLePegaFuego": "Se le pega fuego",
+      "MalPertrechado1d": "Mal pertrechado: −1d",
+      "Ay": "¡Ay!",
+      "CaidaDeMMetros": "Caída de {m} metros",
+      "CaerBienDesdeMMetros": "Caer bien desde {m} metros",
+      "SinRespirar": "Sin respirar",
+      "CuatroHorasDeFrioOCalor": "Cuatro horas de frío o calor extremos",
+      "MalPertrechado": "Mal pertrechado",
+      "KKgDeExplosivoPlastico": "{k} kg de explosivo plástico",
+      "NameASiMismo1d": "{name} (a sí mismo, −1d)",
+      "CurarseYEso": "Curarse y eso",
+      "Metodo": "Método",
+      "PrimerosAuxiliosMatasanos": "Primeros auxilios (Matasanos)",
+      "CuracionALargoPlazo": "Curación a largo plazo",
+      "Regeneracion": "Regeneración",
+      "AQuien": "A quién",
+      "Dias": "Días",
+      "Reposo": "Reposo",
+      "ReposoConAtencionMedicaDeNivel": "Reposo con atención médica de nivel",
+      "VidaNormalOEjercicio": "Vida normal o ejercicio",
+      "Machacado1PupaAlDia2": "Machacado: 1 pupa al día (2 con médicos, 0 sin reposo).",
+      "Herido2dAlDiaElDoble": "Herido: 2d al día (el doble con médicos, la mitad sin reposo).",
+      "NameTieneQueHaberPerdidoAl": "{name} tiene que haber perdido al menos 5 pupas.",
+      "SiEstaDesangrandoseLosPrimerosAuxilios": "Si está desangrándose, los primeros auxilios durante un asalto entero solo detienen la hemorragia: quítale el estado.",
+      "PrimerosAuxiliosAName": "Primeros auxilios a {name}",
+      "ASiMismo": "A sí mismo",
+      "HoyYaHasGastadoTodosTus": "Hoy ya has gastado todos tus dados de curación.",
+      "NameGastaNDYCura": "{name} gasta {n}d y cura {total} a {name2}.",
+      "NameRecuperaNEnMinutosMinutos": "{name} recupera {n} en {minutos} minutos.",
+      "Dia": "día",
+      "Dias2": "días",
+      "NameRecuperaTotalEnDiasP": "{name} recupera {total} en {dias} {p}.",
+      "RecuperarTodaLaPotraGastada": "Recuperar toda la potra gastada",
+      "PasaDe5dSoloSiLo": "Pasa de 5d: solo si lo permite el Animador",
+      "PasaDeTuAtributoChequeoChungo": "Pasa de tu {atributo}: chequeo Chungo o se pierden",
+      "Atributos": "Atributos",
+      "Habilidades": "Habilidades",
+      "GastarPeequisTienesValue": "Gastar peequis: tienes {value}",
+      "PonleNombreALaEspecialidad": "Ponle nombre a la especialidad.",
+      "NameAprendeHabPA1d": "{name} aprende {hab} ({p}) a 1d por 10 peequis.",
+      "HacenFaltaCostePeequis": "Hacen falta {coste} peequis.",
+      "SubirTexto": "Subir {texto}",
+      "NameTextoPorCostePeequis": "{name}: {texto} por {coste} peequis.",
+      "NoDisponible": "No disponible",
+      "CuerpoACuerpo": "Cuerpo a cuerpo",
+      "ArmasDeDisparo": "Armas de disparo",
+      "Vehiculos": "Vehículos",
+      "EquipoVario": "Equipo vario",
+      "TeFaltanPanojaMd": "Te faltan {panoja} MD.",
+      "NameCompradoPorPrecioMd": "{name}: comprado por {precio} MD.",
+      "ElContableYaDijoQueNo": "El contable ya dijo que no en esta aventura.",
+      "TirarDeFortunaParaComprarName": "Tirar de fortuna para comprar {name}",
+      "HayName": "¿Hay {name}?",
+      "Dificil4OMas": "Difícil: 4 o más",
+      "MuyDificil5OMas": "Muy difícil: 5 o más",
+      "ExtremadamenteDificil6": "Extremadamente difícil: 6",
+      "Tira1dParaSaberSiSe": "Tira 1d para saber si se encuentra (118).",
+      "LoTienen": "¡Lo tienen!",
+      "NoLoTienenElPorQue": "No lo tienen. El por qué y el hasta cuándo, a gusto del Animador.",
+      "SaleUnTotalYHaciaFalta": "Sale un {total} y hacía falta {n} o más.",
+      "Mercado": "Mercado",
+      "SDeDanoP": "{s} de daño{p}",
+      "ProteccionCategoriaProteccion": "Protección {categoria}{proteccion}",
+      "MusculosP": "Músculos{p}",
+      "SeleccionaUnNarizonParaIrDe": "Selecciona un narizón para ir de compras.",
+      "Queda": "queda",
+      "Quedan2": "quedan",
+      "TePN": "Te {p} {n}",
+      "SumaDeAtributos": "{suma} de atributos.",
+      "TeHasPasadoEnPDe": "Te has pasado en {p} de atributos.",
+      "EligeElAtributoDeCadaSuperatributo": "Elige el atributo de cada Superatributo.",
+      "SinEspecificar": "sin especificar",
+      "NombreNoPuedePasarDeP": "{nombre} no puede pasar de {p}d.",
+      "NingunaHabilidadPuedePasarDeMaximo": "Ninguna habilidad puede pasar de {maximo}d.",
+      "PonNombreALasEspecialidades": "Pon nombre a las especialidades.",
+      "EligeUnArquetipo": "Elige un arquetipo.",
+      "SoloPuedesPasarLibrespoderDadosA": "Solo puedes pasar {libresPoder} dados a superpoderes; te pasas en {libresPoder2} de superpoderes.",
+      "TePasasEnDelibresDeSuperpoderes": "Te pasas en {deLibres} de superpoderes.",
+      "TienesQueGastarPuntospoderPuntosDe": "Tienes que gastar {puntosPoder} puntos de superpoderes: faltan {poder}.",
+      "AlMenosMinimoDadosVanA": "Al menos {minimo} dados van a las habilidades del arquetipo: faltan {enObligatorias}.",
+      "RestoDeHabilidad": "{resto} de habilidad.",
+      "TeHasPasadoEnRestoDe": "Te has pasado en {resto} de habilidad.",
+      "ComoMuchoTresConas": "Como mucho tres coñas.",
+      "ComoMuchoDosTaras": "Como mucho dos taras.",
+      "CadaConaAPartirDeLa": "Cada coña a partir de la segunda pide una tara: falta{p} {taras}.",
+      "DuroDePelarYDebiluchoSon": "Duro de pelar y Debilucho son incompatibles.",
+      "EseNarizonYaNoEsta": "Ese narizón ya no está.",
+      "CuraNoValida": "Cura no válida.",
+      "YaNoTePuedesDefenderDe": "Ya no te puedes defender de eso.",
+      "PeticionDesconocida": "Petición desconocida.",
+      "HaceFaltaQueElAnimadorEste": "Hace falta que el Animador esté conectado.",
+      "ElAnimadorNoRespondeMessage": "El Animador no responde ({message}).",
+      "NoSeHaPodidoHacer": "No se ha podido hacer."
+    },
+    "Datos": {
+      "DESARMADO": {
+        "nombre": "Desarmado"
+      },
+      "ATRIBUTOS": {
+        "hostias": "Hostias",
+        "tiros": "Tiros",
+        "musculos": "Músculos",
+        "reflejos": "Reflejos",
+        "neuronas": "Neuronas",
+        "percepcion": "Percepción",
+        "agallas": "Agallas",
+        "carisma": "Carisma"
+      },
+      "HABILIDADES": {
+        "defensa": {
+          "nombre": "Defensa",
+          "ayuda": "Evitar un ataque que acaba de impactar. La dificultad es el total del atacante."
+        },
+        "tacticas": {
+          "nombre": "Tácticas",
+          "ayuda": "Planear y dar órdenes: con éxito Normal repartes potra temporal entre los tuyos."
+        },
+        "maestria": {
+          "nombre": "Maestría",
+          "corto": "Maest.",
+          "ayuda": "Un ataque extra cuerpo a cuerpo por asalto con ese tipo de arma."
+        },
+        "artilleria": {
+          "nombre": "Artillería",
+          "ayuda": "Disparar o dirigir cualquier arma mayor que un lanzacobetes."
+        },
+        "lanzar": {
+          "nombre": "Lanzar",
+          "ayuda": "Arrojar cosas con fuerza y puntería, armas arrojadizas incluidas."
+        },
+        "precision": {
+          "nombre": "Precisión",
+          "corto": "Precis.",
+          "ayuda": "Un disparo extra por asalto con ese tipo de arma."
+        },
+        "atletismo": {
+          "nombre": "Atletismo",
+          "ayuda": "Correr, nadar, trepar y aguantar esfuerzos."
+        },
+        "intimidar": {
+          "nombre": "Intimidar",
+          "ayuda": "Amenazas, interrogatorios y arengas. Compite contra Intimidar."
+        },
+        "supervivencia": {
+          "nombre": "Supervivencia",
+          "corto": "Superv.",
+          "ayuda": "Comida, refugio, rastros y orientación en un tipo de territorio."
+        },
+        "cabriolas": {
+          "nombre": "Cabriolas",
+          "ayuda": "Equilibrios, acrobacias y caer bien."
+        },
+        "manitas": {
+          "nombre": "Manitas",
+          "ayuda": "Reparar y modificar cacharros. −1d sin herramientas o si no lo has visto nunca, −2d si ambas."
+        },
+        "vehiculos": {
+          "nombre": "Vehículos",
+          "corto": "Vehíc.",
+          "ayuda": "Manejar una categoría de transporte: terrestres, voladores, acuáticos, espaciales o animales."
+        },
+        "investigar": {
+          "nombre": "Investigar",
+          "ayuda": "Buscar pistas e información de forma activa."
+        },
+        "matasanos": {
+          "nombre": "Matasanos",
+          "ayuda": "Primeros auxilios, diagnósticos y cirugía."
+        },
+        "culturilla": {
+          "nombre": "Culturilla",
+          "corto": "Cultur.",
+          "ayuda": "Lo que sabes de una rama concreta del saber."
+        },
+        "alerta": {
+          "nombre": "Alerta",
+          "ayuda": "Enterarte de lo que pasa cuando no lo estás buscando."
+        },
+        "chanchullos": {
+          "nombre": "Chanchullos",
+          "ayuda": "Moverte por los bajos fondos y el mercado negro."
+        },
+        "idioma": {
+          "nombre": "Idioma",
+          "corto": "Idioma",
+          "ayuda": "Lenguas exóticas. 1d chapurreas, 2d-3d conversas, 4d perfecto, 5d nativo."
+        },
+        "sigilo": {
+          "nombre": "Sigilo",
+          "ayuda": "Esconderte y moverte en silencio, a mitad de velocidad. Compite contra Alerta."
+        },
+        "explosivos": {
+          "nombre": "Explosivos",
+          "ayuda": "Colocar, improvisar y desactivar artefactos."
+        },
+        "crimen": {
+          "nombre": "Crimen",
+          "corto": "Crimen",
+          "ayuda": "Una actividad delictiva concreta: cerraduras, carterismo, falsificar…"
+        },
+        "comecocos": {
+          "nombre": "Comecocos",
+          "ayuda": "Convencer a alguien. Compite contra Investigar."
+        },
+        "farolear": {
+          "nombre": "Farolear",
+          "ayuda": "Fingir, mentir y disfrazarte. Compite contra Alerta."
+        },
+        "talento": {
+          "nombre": "Talento",
+          "corto": "Talento",
+          "ayuda": "Un arte, pasatiempo o proeza sin más utilidad que la que le saques."
+        }
+      },
+      "DIFICULTADES": {
+        "5": "Facilona",
+        "10": "Normal",
+        "15": "Chunga",
+        "20": "Chunguísima",
+        "30": "Absurda"
+      },
+      "ACTIVACIONES": {
+        "innato": "Innato",
+        "activado": "Activado",
+        "concentrado": "Concentrado"
+      },
+      "MEJORAS": {
+        "activacion": "Activación mejorada",
+        "alcance": "Alcance mejorado",
+        "blancos": "Blancos mejorados",
+        "duracion": "Duración mejorada",
+        "extension": "Extensión mejorada",
+        "potencia": "Potencia mejorada (+1d)"
+      },
+      "PERIODOS": {
+        "_": "Sin límite",
+        "sesion": "Una vez por sesión",
+        "aventura": "Una vez por aventura"
+      },
+      "CLASES_ARMA": {
+        "cuerpo": "Cuerpo a cuerpo",
+        "disparo": "Disparo",
+        "arrojadiza": "Arrojadiza",
+        "artilleria": "Artillería"
+      },
+      "CATEGORIAS_ARMA": {
+        "arcaica": "Arcaica",
+        "moderna": "Moderna (de fuego)",
+        "otra": "Ni arcaica ni de fuego"
+      },
+      "CATEGORIAS_ARMADURA": {
+        "A": "Arcaica",
+        "M": "Moderna",
+        "X": "Mixta"
+      },
+      "EQUIPO": {
+        "vario": "Equipo vario",
+        "kit": "Kit de especialista",
+        "vehiculo": "Vehículo",
+        "implante": "Ciberimplante",
+        "otro": "Otras cosas"
+      },
+      "ESPECIALES": {
+        "antiblindaje": {
+          "nombre": "Antiblindaje",
+          "ayuda": "Ignora hasta 20 puntos de protección del blanco directo."
+        },
+        "barrido": {
+          "nombre": "Barrido",
+          "ayuda": "Con −1d a Hostias, un ataque contra cada enemigo a tu alcance."
+        },
+        "chorrazo": {
+          "nombre": "Chorrazo",
+          "ayuda": "Área en línea recta hasta el impacto, con ese ancho en metros. No admite Defensa."
+        },
+        "lejano": {
+          "nombre": "Disparo lejano",
+          "ayuda": "Si apuntas al menos un asalto, los alcances se triplican."
+        },
+        "dosPorUna": {
+          "nombre": "Dos por una",
+          "ayuda": "Con una en cada mano, disparas con ambas en acción combinada."
+        },
+        "engorro": {
+          "nombre": "Engorro",
+          "ayuda": "Hace falta 4d en Reflejos o Cabriolas para no llevarse −1d en lo físico."
+        },
+        "explosion": {
+          "nombre": "Explosión",
+          "ayuda": "Área con ese radio en metros. No admite Defensa."
+        },
+        "finura": {
+          "nombre": "Finura",
+          "ayuda": "Puedes usar Reflejos en lugar de Músculos para el daño."
+        },
+        "hijos": {
+          "nombre": "¡Hijosdepuuutaaa!",
+          "ayuda": "Una vez empiezas a disparar, para dejarlo hace falta un chequeo Chungo de Agallas (Normal si no quedan enemigos a la vista)."
+        },
+        "imprecisa": {
+          "nombre": "Imprecisa",
+          "ayuda": "Nunca tiras más de 2d para impactar."
+        },
+        "incendiaria": {
+          "nombre": "Incendiaria",
+          "ayuda": "El blanco arde: 5 de daño directo por asalto hasta apagarse. Las armaduras arcaicas y modernas no protegen."
+        },
+        "ojocuidao": {
+          "nombre": "Ojocuidao",
+          "ayuda": "Si fallas y todos los dados son 1, te das a ti mismo."
+        },
+        "ratata": {
+          "nombre": "Ratatá",
+          "ayuda": "En ráfaga, el primer disparo no lleva el −1d."
+        },
+        "revientatripas": {
+          "nombre": "Revientatripas",
+          "ayuda": "+2d de daño contra blancos sin armadura ni cobertura."
+        },
+        "tormenta": {
+          "nombre": "Tormenta de balas",
+          "ayuda": "Solo dispara en ráfaga, y son cuatro disparos."
+        },
+        "trasto": {
+          "nombre": "Trasto",
+          "ayuda": "Hace falta 4d en Músculos o Atletismo para no llevarse −1d al impactar y en Defensa."
+        },
+        "zurriagazo": {
+          "nombre": "Zurriagazo",
+          "ayuda": "Gastas dos proyectiles y haces +2d de daño."
+        }
+      },
+      "MODS_COMBATE": {
+        "enorme": {
+          "0": "Blanco enorme"
+        },
+        "chiquitico": {
+          "0": "Blanco chiquitico"
+        },
+        "elevada": {
+          "0": "Golpear desde una posición elevada"
+        },
+        "rapido": {
+          "0": "Blanco que se mueve muy rápido"
+        },
+        "carga": {
+          "0": "Golpear tras lanzarse a la carga"
+        },
+        "cobertura": {
+          "0": "Blanco con buena cobertura"
+        },
+        "bipode": {
+          "0": "Bípode, trípode o puntero láser"
+        },
+        "enzarzado": {
+          "0": "Blanco enzarzado con un hamijo"
+        },
+        "sorpresa": {
+          "0": "Blanco por sorpresa"
+        },
+        "atadas": {
+          "0": "Manos atadas"
+        }
+      },
+      "ESTADOS": {
+        "machacado": {
+          "name": "Machacado"
+        },
+        "inconsciente": {
+          "name": "Inconsciente"
+        },
+        "muerto": {
+          "name": "Muerto"
+        },
+        "coma": {
+          "name": "En coma"
+        },
+        "sangrando": {
+          "name": "Desangrándose"
+        },
+        "enllamas": {
+          "name": "En llamas"
+        },
+        "acarajotado": {
+          "name": "Acarajotado"
+        },
+        "escagarrinado": {
+          "name": "Escagarrinado"
+        },
+        "histerico": {
+          "name": "Histérico"
+        },
+        "catatonico": {
+          "name": "Catatónico"
+        },
+        "berserker": {
+          "name": "Furia berserker"
+        },
+        "cables": {
+          "name": "Papeles perdidos"
+        },
+        "defensaTotal": {
+          "name": "Centrado en defenderse"
+        },
+        "sacrificada": {
+          "name": "Ha sacrificado su acción"
+        },
+        "apuntando": {
+          "name": "Apuntando"
+        }
+      },
+      "ACCIDENTES": {
+        "0": {
+          "0": "Chocar corriendo contra un puesto de fruta"
+        },
+        "1": {
+          "0": "Ser arrollado por un patinete"
+        },
+        "2": {
+          "0": "Chocar corriendo de cabeza contra un muro"
+        },
+        "3": {
+          "0": "Atropello en modo paseo (coche o moto)"
+        },
+        "4": {
+          "0": "Bajar rodando unas escaleras muy largas"
+        },
+        "5": {
+          "0": "Atropello a toda leche (coche o moto)"
+        },
+        "6": {
+          "0": "Accidente automovilístico a toda leche"
+        },
+        "7": {
+          "0": "Pisotón de King Kong (sin querer)"
+        },
+        "8": {
+          "0": "Pisotón de King Kong (queriendo)"
+        },
+        "9": {
+          "0": "Arrollado por el transiberiano"
+        },
+        "10": {
+          "0": "Accidente de avión de pasajeros"
+        }
+      },
+      "TOXINAS": {
+        "Arsénico": {
+          "3": "Cagalera tremenda"
+        },
+        "Cianuro": {
+          "0": "Inhalación o ingesta",
+          "3": "Claqué involuntario"
+        },
+        "Cloromorfo": {
+          "0": "Inhalación"
+        },
+        "Curare": {
+          "3": "Parálisis"
+        },
+        "Gae": {
+          "0": "Exposición",
+          "3": "Mutaciones loquísimas"
+        },
+        "Gas mostaza": {
+          "0": "Inhalación",
+          "3": "Ojos de huevo y asfixia"
+        },
+        "Radiación fuertecita": {
+          "0": "Exposición",
+          "3": "1d6 puntos incurables al día"
+        },
+        "Veneno de escorpión": {
+          "3": "Sudores mil"
+        },
+        "Virus zombi": {
+          "1": "Según la peli",
+          "3": "Te conviertes en un zombi sin mente"
+        }
+      },
+      "MATERIALES": {
+        "10": "Puerta de madera, barra de bar",
+        "15": "Empalizada, tronco",
+        "20": "Pared de ladrillo, saco terrero",
+        "25": "Plancha fina de acero, puerta de coche",
+        "30": "Cristal blindado, hormigón",
+        "40": "Plancha gruesa de acero, muro de piedra"
+      },
+      "DESVIOS": {
+        "1": "se queda corto",
+        "2": "se desvía a la derecha",
+        "3": "se desvía a la derecha",
+        "4": "se desvía a la izquierda",
+        "5": "se desvía a la izquierda",
+        "6": "se pasa de largo"
+      },
+      "TIPOS_NUEVOS": {
+        "arma": "Arma nueva",
+        "superpoder": "Superpoder nuevo",
+        "cona": "Coña nueva",
+        "tara": "Tara nueva",
+        "equipo": "Cachivache",
+        "armadura": "Armadura nueva",
+        "municion": "Munición nueva",
+        "efecto": "Efecto"
+      },
+      "NOMBRES": {
+        "arquetipo": "Arquetipo",
+        "superpoder": "Superpoder",
+        "cona": "Coña",
+        "tara": "Tara",
+        "arma": "Arma",
+        "armadura": "Armadura",
+        "municion": "Munición",
+        "equipo": "Equipo",
+        "efecto": "Efecto"
+      }
+    }
   }
 }
